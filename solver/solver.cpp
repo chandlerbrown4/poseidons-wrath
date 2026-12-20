@@ -13,7 +13,7 @@ using namespace std;
 constexpr double pi=3.141592653589793, rho=998, g=9.81; double rad=.0127;
 double lengthBody=.100, m=.049627;
 constexpr double base=-.42, catcher=.21, probe=.005;
-struct Particle { double r,z,u,v,w; int id; bool via=false; bool probed=false; double theta=0, vt=0; unsigned long long stopped=0; }; // w = persistent water volume in m^3
+struct Particle { double r,z,u,v,w; int id; bool via=false; bool probed=false; double theta=0, vt=0; unsigned long long stopped=0,midline[3]={}; }; // w = persistent water volume in m^3
 struct Face { double a,b,old; };
 enum Flag:unsigned char{ air, wet, wall, solid };
 struct Row { int i; double left,right,b,c,body,dw,inv; bool L,R,B,T; bool vent; double freeV,freeU,contact=0,lip=0,impulse=0; };

@@ -1,6 +1,6 @@
 # Methods and reproducibility
 
-[Return to the paper](README.md) · [Numerical results](data/results.csv) · [Paired statistics](data/paired.csv) · [Outlet checks](data/clearance.csv)
+[Return to the paper](README.md) · [Both target scores](data/targets.csv) · [Original measurements](data/results.csv) · [Paired statistics](data/paired.csv) · [Outlet checks](data/clearance.csv)
 
 ## 1. Whose toilet is this?
 
@@ -13,9 +13,11 @@ We used the numerical half-widths in noclipepe’s [published profiles](https://
 | Deep funnel |2|36|55|85|111|150|180|206|
 | Custom #18 |23|44|152|158|189|194|205|206|
 
-We join successive points with straight lines, revolve the result about the centerline and stop expanding at the shared rim height of +140 mm. The solver continues the rim radius vertically above that height. We replace the closed floor with a linear connection from −100 mm to a 45 mm radius at −120 mm. A straight water-filled extension ends at −420 mm for all designs. This changes the water inventory, pressure field and path of the body. We cannot infer how the original closed bowls would behave. The four static cases contain about 3.21–10.71 L including the extension on the 1.25 mm grid. F contains about 2.73–2.75 L. We fix the waterline and allow volume to vary.
+We connected the points with straight lines and revolved the profile about its centerline. The walls rise vertically above the rim at +140 mm. We replaced the floor with a slope from −100 mm to a 45 mm radius outlet at −120 mm. A straight water-filled tube extends to −420 mm.
 
-The original [experimental design](https://github.com/noclipepe/poseidons-kiss/blob/9c4248d94d42259cb5ef2a7fac4f95da7d5c60f5/docs/METHODS.md) uses a planar circle, prescribed motion, lateral offsets, a different clock and a 6 mm grid. Our tests use the following protocol throughout. We borrowed dimensions and the high-splash diagnostic. We did not execute the original solver or use its output as reference measurements.
+We held the waterline constant. On the 1.25 mm grid the four static bowls hold 3.21–10.71 L including the tube. F holds 2.73–2.75 L. Adding the outlet changes the amount of water, the pressure and the capsule’s path.
+
+The [original experiment](https://github.com/noclipepe/poseidons-kiss/blob/9c4248d94d42259cb5ef2a7fac4f95da7d5c60f5/docs/METHODS.md) moved a circle along prescribed paths in a plane. It used offsets, a different clock and a 6 mm grid. We borrowed the wall dimensions and the high-splash test. All comparisons here use our solver and modified profiles.
 
 ## 2. Matched cases
 
@@ -33,9 +35,9 @@ We reused these five design cases. We froze the three finalists before generatin
 
 ## 3. The iris
 
-The finalist names come from the earlier Generation 14 search. Six seeds and six crossover mutations plus one narrow variant were screened. The selection procedure took the worst mesh result for each size, applied a penalty tapering from 5 mL at zero to zero at 0.05 mL and rejected failed passages. This benchmark compares the frozen designs on raw delivered volume. Earlier shapes in [history](history) illustrate changes in geometry only.
+Generation 14 screened six starting designs, six offspring and a narrower variant. We rejected designs that missed an exit deadline. For each size, we used the lowest cheek volume across grids and deducted up to 5 mL for a dry or nearly dry drop. We kept F, R1 and R3 fixed for the benchmark. All benchmark tables report volume before penalties.
 
-The initial bore radius equals D/2 plus a linearly interpolated radial gap. The 36 mm tall insert has a curved contraction, a short cylindrical throat and a flare. A single radial displacement coordinate controls the symmetric lip. Pressure loads the spring, damper and effective mass. The detent disengages at the listed tip penetration or at 0.48 mm radial stroke, whichever comes first. The solver tracks the loss of stored detent energy. An ideal upstream gauge is assumed. Its linkage, work, reset and liquid displacement during pre-sizing are outside the simulation.
+An ideal gauge gives the iris the capsule diameter D before entry. The starting radius is D/2 plus a gap interpolated linearly between the two values below. The 36 mm insert narrows to a short cylindrical throat, then flares. One radial displacement describes the entire lip. Pressure moves it against a spring and damper. The catch releases at the specified tip depth or 0.48 mm of radial travel, whichever comes first. The solver accounts for energy lost on release. It omits the gauge linkage, reset, work and displaced water during sizing.
 
 | Model | Gap at 15 / 40 mm | Release depth | Return spring N/m | Detent N/m | Moving mass g |
 |---|---:|---:|---:|---:|---:|
@@ -49,30 +51,56 @@ The complete shape functions are in [run.py](run.py) and [genes.json](solver/gen
 
 The [C++ solver](solver/solver.cpp) transfers velocity between liquid markers and a cylindrical staggered grid, applies gravity at 9.81 m/s² and projects with 32 sweeps per step. Water density is 998 kg/m³. The FLIP blend is 0.99. Steps are capped at 1 ms and reduced with a Courant setting of 0.42. Water pressure changes body velocity. The free-surface rule treats sparsely filled cells above +5 mm as pressure-free below a 25% occupancy threshold. Their markers retain volume. Gas pressure, viscosity, wetting and surface tension are omitted. We use the symmetric one-sector solver. A 3D rendering does not restore missing asymmetric modes.
 
-Each marker represents an annulus with volume 2πr h²/4 at initialization. [The receiver](solver/observer.h) uses 24 midpoint angles over a quadrant, exploiting reflection symmetry. A permanent stop mask records the first interception at each angle by the seat or receiver. The receiver comprises two ellipsoids centered at x = ±82.5, y = 0, z = 205 mm with radii 57.5, 100 and 45 mm. The seat spans 140–155 mm. Only first unblocked entries on the underside by 216 ms qualify. The sensor does not apply forces. We stop tracking liquid at 210 mm. Heights there are censored. The 97 mm diagnostic counts at least three simultaneous meridional markers above the line. Marker counts depend on resolution and have a different physical meaning in planar and ring models.
+Each marker starts with volume 2πr h²/4. The [contact code](solver/observer.h) samples each ring at 24 angles across one quadrant and uses reflection symmetry for the rest. At each angle it checks the segment traveled during the step. The seat at 140–155 mm blocks a hit if the water strikes it first. Scoring ends at 216 ms. These surfaces exert no force, so spray can travel through them in the replay.
 
-We test for positive energy excess under 1%, marker-volume drift below 10⁻⁶ mL, grid-support discrepancy below 5%, CFL below 1 and a normalized residual below 0.01. These screens address specific numerical failures. They cannot establish accuracy. Separate runs continue each finalist until the entire capsule clears −120 mm and at least 216 ms have elapsed, or 600 ms passes. A timeout is a failed screen. Paper, repeated loads and curved plumbing are absent.
+### What counts as a hit?
+
+The original surfaces are the lower halves of two ellipsoids centered at (±82.5, 0, 205) mm with radii (57.5, 100, 45) mm. Their inner edges sit 50 mm apart. The original search, film, impact map, iris close-up, [summary](data/summary.csv) and [paired tests](data/paired.csv) use this definition.
+
+For the revised score we added an oval at 195 mm, centered over the water, with lateral and fore-aft radii of 40 and 80 mm. Only upward crossings inside the oval count. For each angle we count the first unobstructed hit on either cheek or the oval. A separate flag for each trial height keeps later hits from adding volume twice. We also tried 185 and 205 mm. These are assumptions about the cleft. We have no anatomical measurements to calibrate them.
+
+We reran all 305 scoring cases and checked each original cheek volume against the archive to within 0.0000001 mL. [targets.csv](data/targets.csv) lists total and center-first volumes at each height. A parcel can hit the oval first and later reach a cheek, so adding center-first volume to the original cheek score would overcount. For example, R1’s 40 mm drop on the 1 mm grid scored 33.54 mL on cheeks alone. At 195 mm, 20.41 mL hit the center first, and the combined score rose by 19.32 mL to 52.85 mL.
+
+We stop following water at 210 mm, so a height at that limit is a lower bound. A high splash requires three simultaneous water markers above 97 mm in the radial section. The marker count depends on grid spacing and differs from a planar model.
+
+We check for energy gain below 1%, marker-volume drift below 10⁻⁶ mL, grid-support discrepancy below 5%, CFL below 1 and a normalized residual below 0.01. Passing these checks leaves uncertainty about real-world accuracy.
+
+For the exit test we ran each finalist until the tail passed −120 mm and the scoring window closed, with a 600 ms deadline. Two late runs continued for up to one second to measure the delay. The model has no paper, curved trap or repeat loads.
 
 ## 5. Statistical interpretation
 
-We report both 15-case grids separately. The 1.25 mm grid is the finest with every case. The 1 mm comparison repeats the original five only. The same case on multiple grids never supplies extra independent observations. Within a grid, subtract each reference from F case by case. We resample paired differences with replacement 20,000 times using seed 215 and report the 2.5th and 97.5th percentiles of the means. These are descriptive case-mix sensitivity intervals. The engineered sample is small and stratified. Each two-sided exact sign test drops ties and assumes equiprobable independent signs. No adjustment for multiple comparisons was made. None of these calculations quantifies systematic physics error.
+Each mean gives equal weight to each drop, including misses. We report the 15 cases on each grid separately. The finer 1 mm grid repeats only the original five. Running a case on another grid adds no independent observations.
+
+For the original cheek scores we subtracted each comparator from F case by case. We resampled the paired differences with replacement 20,000 times (seed 215) and took the 2.5th and 97.5th percentiles of the means. The two-sided exact sign test omits ties and assumes independent, equally likely signs. We made no adjustment for multiple comparisons.
+
+On the ten new cases at 1.25 mm, F beat Classic eight times and tied twice (p = 0.0078). The paired interval was +2.91 to +13.76 mL. For F minus R1 it was −0.30 to +3.38 mL. These intervals describe how the choice of cases affects the original result. They tell us little about errors in the physics. We report descriptive means for the revised target.
 
 ## 6. Reproduce
 
 Use Python 3.12, a C++17 compiler, FFmpeg with libx264 and either macOS system fonts or DejaVu. The archived run used Apple Clang 21. The display uses locally bundled [Three.js](viewer/THREE-LICENSE).
 
-Recompute the tables from the supplied JSON, then rebuild the media from the archived samples.
+To check the archive and rebuild the hosted viewer from the portable file, run these commands from the repository root.
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 analyze.py
+python3 verify.py
+node viewer/check.cjs
+python3 pages.py
+```
+
+To repeat the target comparison and rebuild the 84 replays, start in a clean checkout. The runner caches completed cases in scores/ and extra frames in extended/. Move both aside before changing any solver or input. A different compiler or machine can change the trajectory. The runner stops if the original cheek volume differs from the archive.
+
+```sh
+sh build.sh
+c++ -std=c++17 solver/test_contact.cpp -o /tmp/wrath-contact
+/tmp/wrath-contact
+python3 rescore.py
 python3 replay.py
-python3 film.py
-python3 render.py
 python3 verify.py
 ```
 
-To rerun the physics, make a fresh copy of the package, move the existing outputs aside and run the following from its root. The runner resumes by file name. Never mix different solver versions in one cache.
+To regenerate the original simulation archive as well, run the following in a separate clean checkout before the target comparison. Keep the supplied wall profiles. Each runner skips completed files.
 
 ```sh
 mv data data-original
@@ -84,12 +112,12 @@ cp data-original/walls.json data/
 sh build.sh
 python3 run.py
 python3 late.py
+python3 analyze.py
 ```
-
-Repeat the analysis and media commands. Small changes in compiler or hardware can change trajectories. The verification script checks integrity and consistency within a run. The text of the paper describes the supplied archive.
 
 ## 7. Data dictionary
 
+- **targets.csv** identifies each run by model, case and grid spacing. The three total columns include the cleft at the height in mm given in the header. Each center column gives the portion that hit the oval first. All volumes are mL.
 - **results.csv** has one scoring window per model, case and spacing h (mm). D and L are mm, g is grams, v is m/s. ml and captured216 are first-contact mL. peak is mm. max97 is a count. initialMl includes the submerged extension.
 - **clearance.csv** contains longer diagnostics. passTime is seconds, negative if uncleared. tip and travel are mm. ml can include late hits. Use captured216 for comparisons. first uses 1 as the no-hit sentinel. fired uses −1 for no release.
 - **summary.csv** lists per-grid means, medians, maxima, positive hits, hits ≥0.05 mL, high events, maximum recorded height and means by subset. **paired.csv** reports F minus each comparator. n = 10 selects the new cases.
@@ -103,7 +131,7 @@ The [Blender studio](art/studio.py) revolves the archived wall profiles into sec
 
 The supplementary [design search](history/search.csv) is a separate Generation 14 archive. Select rows with series equal to search to obtain the 180 screening runs displayed in the diagram. For each surviving candidate, take its minimum delivered mL over the grids for each size, subtract 5 × max(0, 1 − minimum / 0.05), then average over sizes. The [ranking](history/ranking.json) contains the minima, parameters and adjusted scores. Selection and benchmark results refer to different workloads.
 
-For the publication artwork use the supplied renders, or rebuild them with Blender 4.1 after regenerating the profiles. For matching typography the published render uses macOS Arial, Arial Black and Menlo. Other platforms can use DejaVu with small layout differences. Run from the repository root. The commands below supersede the original film.py and render.py entry points for the new publication artwork. Keep the original two scripts as they supply shared drawing functions.
+For the publication artwork use the supplied renders, or rebuild them with Blender 4.1 after regenerating the profiles. For matching typography the published render uses macOS Arial, Arial Black and Menlo. Other platforms can use DejaVu with small layout differences. Run from the repository root. The art scripts import drawing functions from film.py and render.py.
 
 ```sh
 python3 -m pip install -r art/requirements.txt
@@ -113,8 +141,9 @@ python3 art/profiles.py
 blender -b --factory-startup -P art/studio.py
 # Rebuild publication artwork and the film
 python3 art/plates.py
+python3 art/targets.py
 python3 art/story.py
 python3 art/movie.py
 ```
 
-GitHub Actions runs the headless viewer check and [pages.py](pages.py) before deploying only the generated site directory. The hosted page fetches independently compressed tracks. It requires WebGL and browser gzip decompression support. The portable [Replay.html](Replay.html) embeds the same tracks without network requests. The [1200 × 630 sharing image](figures/social.jpg) is the site's Open Graph preview.
+GitHub Actions runs the headless viewer check and [pages.py](pages.py) before deploying only the generated site directory. The hosted page loads only the tracks you choose. Single-bowl mode can follow each finalist through the outlet at 1 and 1.25 mm. The score stays fixed after 216 ms. Older shared links preserve the original cheek score. It requires WebGL and browser gzip decompression support. The portable [Replay.html](Replay.html) embeds the same tracks without network requests. The [1200 × 630 sharing image](figures/social.jpg) is the site's Open Graph preview.

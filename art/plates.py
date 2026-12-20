@@ -88,16 +88,26 @@ def spray(img,k,j,cx,cy,s,i=4,h=1,body=True,target=True):
  arr=cv2.addWeighted(arr,1,glow,.19,0)
  img.paste(Image.fromarray(arr))
  return t,ml,fired,op
-def duel(j,left='Classic',right='R1',h=1):
+@lru_cache(None)
+def contact_curve(k,h):
+ path=Path('scores',tag(k,4,h)+'.json')
+ if path.exists():return np.asarray(json.loads(path.read_text())['curve']).T
+ data=json.loads(Path('Replay.html').read_text().split('<script>const runs=')[1].split('</script>')[0])
+ return np.asarray([(r[0],r[7]) for r in data[k][tracks.index((4,h))]['frames']]).T
+def duel(j,left='Classic',right='R1',h=1,inclusive=False):
  im=page('MATCHED ENTRY',f'40 mm   /   200 g   /   {h:.2f} mm GRID')
  for m,k in enumerate([left,right]):
   x=360+m*720;c=cyan if m else blue
   im.paste(rear(k,x,503,1.39).crop((720*m,100,720*m+720,740)),(720*m,100))
   t,ml,*_=spray(im,k,j,x,503,1.39,h=h)
+  if inclusive:
+   times,curve=contact_curve(k,h)
+   ml=curve[np.searchsorted(times,t+1e-10,side='right')-1]
+   arc(im,x,503-185*1.39*math.cos(.2),40*1.39,80*1.39*math.sin(.2),cyan,2)
   label(im,x-302,148,labels[k],40,white,2)
   label(im,x+302,148,'%.2f mL'%ml,37,c,1,'rm')
  rule(im,(720,117,720,730),'#425167')
- label(im,58,768,'DISPLACED WATER   /   FIRST TARGET CONTACT',21,muted,3)
+ label(im,58,768,'FIRST CONTACT   /   CHEEKS + CLEFT' if inclusive else 'FIRST CONTACT   /   CHEEKS ONLY',21,muted,3)
  rule(im,(705,768,1202,768),'#36475b',5);rule(im,(705,768,705+t/.216*497,768),cyan,5)
  label(im,1384,767,f'{1000*t:.1f} ms',28,white,3,'rm')
  return im
@@ -125,6 +135,6 @@ def encode(name,imgs,dur=65,width=1080):
 if __name__=='__main__':
  a=poster();a.save('figures/banner.png');a.resize((1200,630),Image.Resampling.LANCZOS).save('figures/social.jpg',quality=94)
  explode().save('figures/exploded.png')
- duel(35).save('figures/cover.png')
- encode('hero',(duel(j)for j in range(73)))
- encode('finalists',(duel(j,'F','R1',1.25)for j in range(73)))
+ duel(35,inclusive=True).save('figures/cover.png')
+ encode('hero',(duel(j,inclusive=True)for j in range(73)))
+ encode('finalists',(duel(j,'F','R1',1.25,True)for j in range(73)))

@@ -3,6 +3,7 @@
 double da;
 int ns;
 struct Receiver {
+ double inclusive[3]={},center[3]={};
  pk_target target=pk_defaults();
  double via=0,contact=0,first=1,blocked=0;
  void track(Particle& p,double z,double r,double t,double dt,double start){
@@ -15,6 +16,25 @@ struct Receiver {
        auto sample=pk_sample(p.w/(n*ns));
        auto hit=pk_trace(&target,&sample,a,b,t-dt,t);
        if(hit.kind<0)throw runtime_error("contact");
+       // Independent first-contact counters. A patch hit must not suppress
+       // a later cheek hit in the archived score or the other depth trials.
+       for(int h=0;h<3;h++){
+          if(p.midline[h]&(1ull<<j))continue;
+          double height=.185+.010*h;
+          if(a[2]<height && b[2]>=height){
+             double f=(height-a[2])/(b[2]-a[2]);
+             double x=(a[0]+f*(b[0]-a[0]))/.040;
+             double y=(a[1]+f*(b[1]-a[1]))/.080;
+             if(x*x+y*y<=1 && (!hit.kind || t-dt+f*dt<hit.time_s)){
+                p.midline[h]|=1ull<<j;
+                inclusive[h]+=sample.volume_m3*1e6;
+                center[h]+=sample.volume_m3*1e6;
+                continue;
+             }
+          }
+          if(hit.kind==1&&hit.point[2]<=.205&&!hit.interior_start)
+             inclusive[h]+=hit.volume_m3*1e6;
+       }
        if(hit.kind){
           p.stopped|=1ull<<j;
           if(hit.kind==1&&hit.point[2]<=.205&&!hit.interior_start){

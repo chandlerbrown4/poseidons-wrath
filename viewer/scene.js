@@ -1,7 +1,15 @@
 'use strict'
 const $=id=>document.getElementById(id),T=window.THREE,pi=Math.PI,tau=2*pi
 let yaw=.25,pitch=.2,zoom=1,clock=102,mode=0,show=true,playing=false,last=0
-$('info').onclick=()=>$('methods').showModal()
+let split=false,follow=false,end=216,density=76,trail=2,speed=.04,whole=true
+const selected=()=>runs[$('k1').value][$('load').selectedIndex]
+$('info').onclick=()=>{
+ play(false);stopTour()
+ $('sample').textContent=$('load').value+' · measured in simulated mL'
+ $('scores').innerHTML=Object.values(runs).map(ds=>ds[$('load').selectedIndex]).sort((a,b)=>b.whole-a.whole).map(d=>
+  '<tr><td>'+d.name+'</td><td>'+d.volume.toFixed(2)+'</td><td>'+d.whole.toFixed(2)+'</td></tr>').join('')
+ $('methods').showModal()
+}
 $('close').onclick=()=>$('methods').close()
 function panel(id){
  const canvas=$('view'+id),choice=$('k'+id)
@@ -111,6 +119,9 @@ function build(){
  }
 }
 const receiver=new T.Group();scene.add(receiver)
+const patch=mesh(new T.CircleGeometry(40,64),new T.MeshBasicMaterial({color:0x44ffd2,transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false}),receiver)
+patch.scale.y=2;patch.rotation.x=-pi/2;patch.position.y=195
+const outline=ring(receiver,40,195,0x69ffdf,.78,.46);outline.scale.y=2
 for(const sign of [-1,1]){
  const group=new T.Group();receiver.add(group)
  group.position.set(sign*82.5,205,0);group.scale.set(57.5,45,100)
@@ -128,7 +139,7 @@ for(let j=0;j<segments;j++)for(let i=0;i<columns;i++){
 body.setAttribute('position',bp);body.setIndex(indices)
 const capsule=mesh(body,new T.MeshStandardMaterial({color:0xf8a155,metalness:.32,roughness:.36,side:T.DoubleSide}))
 capsule.frustumCulled=false
-const max=capacity
+const max=capacity*(1+8/10)
 const geo=new T.BufferGeometry()
 for(const key of ['position','color'])geo.setAttribute(key,new T.BufferAttribute(new Float32Array(max*3),3))
 const cloud=new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:4.0,transparent:true,depthWrite:false,opacity:.84}))
@@ -151,22 +162,32 @@ function update(){
    }
  }
  bp.needsUpdate=true;body.computeVertexNormals()
- const bytes=atob(buf);let n=0
- const density=76
+ const bufDecoded=atob(buf),index=d.frames.indexOf(row);let n=0
+ // Show a faded history of the sampled rings without joining unrelated points.
+ for(let age=0;age<=Math.min(trail,index);age++){
+ const bytes=age?atob(d.frames[index-age][6]):bufDecoded
  for(let i=0;i<bytes.length;i+=6){
    const a=bytes.charCodeAt(i+4)+256*bytes.charCodeAt(i+5)
    if((a*137%65536)*100>density*65536)continue
    const color=lut[bytes.charCodeAt(i+3)],r=bytes.charCodeAt(i),y=bytes.charCodeAt(i+1)+256*bytes.charCodeAt(i+2)-120
-   for(let b=0;b<10;b++){
+   if(age && y<0)continue
+   const fade=age?.48*(1-age/(trail+1)):1
+   for(let b=0;b<(age?1:10);b++){
     const phi=tau*(a/65536+b/10)
     geo.attributes.position.setXYZ(n,r*Math.cos(phi),y,r*Math.sin(phi))
-    geo.attributes.color.setXYZ(n++,color.r,color.g,color.b)
+    geo.attributes.color.setXYZ(n++,color.r*fade,color.g*fade,color.b*fade)
+   }
    }
  }
  geo.setDrawRange(0,n)
  geo.attributes.position.needsUpdate=geo.attributes.color.needsUpdate=true
- $('dose'+id).textContent=dose.toFixed(2)
- $('detail'+id).textContent=d.volume.toFixed(2)+' mL final'+(d.flex?' · '+(fired>=0?'released':'latched'):' · static')
+ $('dose'+id).textContent=(whole?row[7]:dose).toFixed(2)
+ $('detail'+id).textContent=(whole?d.whole:d.volume).toFixed(2)+' mL at 216 ms'+(d.flex?' · '+(fired>=0?'released':'latched'):' · static')
+ patch.visible=outline.visible=whole
+ $('live'+id).textContent=(whole?'Cheeks + cleft':'Cheeks only')+'\n'+
+  (d.flex?'Bore  '+(2*(d.radius[120]+open*1000)).toFixed(1)+' mm\n':'')+
+  'Tip   '+Math.round(z*1000)+' mm\nSpeed '+Math.abs(vz).toFixed(2)+' m/s'+
+  (clock>216?'\nScore frozen'+(z*1000+d.L<=-120?' · tail clear':''):'')
 }
 let prev='',width=0,height=0
 choice.onchange=changed
@@ -190,13 +211,14 @@ return ()=>{
  const next=choice.value+'-'+$('load').value+'-'+mode
  if(prev!==next){build();prev=next}
  const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
  if(width!==w||height!==h){width=w;height=h;renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,h,false)}
  camera.aspect=w/h;camera.updateProjectionMatrix()
- const span=Math.max(470,504*h/w)
+ const span=Math.max(470,(w<510&&!split?438:504)*h/w)
  const dist=span/(2*Math.tan(camera.fov*pi/360)*zoom)
  camera.position.set(dist*Math.cos(pitch)*Math.sin(yaw),center+dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw))
  camera.lookAt(0,center,0)
- camera.setViewOffset(w,h,-w*.025,-h*.06,w,h)
+ camera.setViewOffset(w,h,-w*.025,-h*(w<500&&!split?.04:.06),w,h)
  receiver.visible=show
  update();renderer.render(scene,camera)
 }
@@ -205,30 +227,31 @@ let center=40
 const hosted=typeof manifest!=='undefined'
 const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().flatMap(d=>d.frames.map(f=>Math.ceil(f[6].length/8)*10)))
 const sides=[panel(0),panel(1)]
-const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40]]
+const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105]]
 const stages=[
- ['Classic','R1',0,0,'01   /   Same 200 g drop. Follow the water through the gap.'],
+ ['Classic','R1',0,0,'01   /   Watch the water squeeze past the 200 g capsule.'],
  ['F','R1',1,2,'02   /   Watch the irises release at different times.'],
- ['F','R1',1,3,'03   /   Same drop, same grid. F now lands more water.'],
+ ['F','R1',1,3,'03   /   Compare the spray above the two irises.'],
  ['Custom','R3',3,1,'04   /   A 105 g drop through Custom #18 and R3.']
 ]
 let busy=false,request=0,stage=-1,timer,raf
 function draw(){
  if(busy)return
  $('time').value=clock;$('clock').textContent=clock.toFixed(1)+' ms'
- for(const side of sides)side()
+ if(split)sides[0]()
+ sides[1]()
 }
 function play(on){
  if(on&&busy)return
  playing=on;$('play').textContent=on?'Ⅱ Pause':'▶ Play'
  if(raf)cancelAnimationFrame(raf)
- if(on){last=performance.now();if(clock>=216)clock=0;raf=requestAnimationFrame(tick)}
+ if(on){last=performance.now();if(clock>=end)clock=0;raf=requestAnimationFrame(tick)}
 }
 function tick(now){
  if(!playing)return
- clock=Math.min(216,clock+Math.max(0,now-last)*(stage>=0?.045:+$('rate').value))
+ clock=Math.min(end,clock+Math.max(0,now-last)*(stage>=0?.045:speed))
  last=now;draw()
- if(clock>=216){
+ if(clock>=end){
   play(false)
   if(stage>=0)timer=setTimeout(()=>stage+1<stages.length?guide(stage+1):stopTour(),1200)
  }else raf=requestAnimationFrame(tick)
@@ -240,10 +263,61 @@ function camera(i){
  $('home').selectedIndex=i
  ;[yaw,pitch,zoom,center]=cameras[i]
 }
-function state(){
- return [0,1].map(i=>$('k'+i).value).concat($('load').selectedIndex,$('home').selectedIndex,mode,Math.round(clock*10)/10,+show,...[yaw,pitch,zoom,center].map(a=>a.toFixed(3)),+aRate()).join(',')
+function controls(open){
+ $('tools').hidden=!open
+ $('toggle').textContent=open?'Hide controls':'Controls'
+ draw()
 }
-function aRate(){return $('rate').value}
+function layout(){
+ $('left').hidden=!split
+ $('stage').className=split?'split':''
+ $('split').textContent=split?'Single bowl':'Compare'
+ if(split)$('tools').hidden=true
+ else if(window.innerWidth>=981)$('tools').hidden=false
+ $('toggle').textContent=$('tools').hidden?'Controls':'Hide controls'
+}
+function timing(){
+ const d=selected(),last=d.frames.at(-1)[0]*1000
+ const canFollow=!split&&last>216.001
+ follow=follow&&canFollow
+ end=follow?last:216
+ clock=Math.min(clock,end)
+ $('time').step=follow?'any':'.1'
+ $('time').max=end
+ $('follow').disabled=!canFollow
+ $('follow').className=follow?'active':''
+ $('follow').textContent=follow?'Stop at 216 ms':canFollow?'Follow to exit · '+Math.round(last)+' ms':split?'Exit in single view':'Exit on G14 · 1 or 1.25 mm'
+ $('spec').textContent=d.D+' × '+d.L+' mm  /  '+d.speed+' m/s'
+}
+function settings(){
+ $('scope').textContent=whole?'Cheeks + cleft':'Cheeks only'
+ $('score').selectedIndex=whole?0:1
+ $('note').textContent=whole?'The mint oval counts water that hits between the cheeks.':'Original score. Water can pass between the cheeks uncounted.'
+ $('density').value=density;$('percent').textContent=density+'%'
+ $('trail').value=trail;$('length').textContent=trail?trail*3+' ms':'Off'
+ $('pace').value=speed;$('speed').textContent=speed+'×'
+ $('custom').textContent=speed+'×'
+ $('custom').hidden=[.015,.04,.1,.5].includes(speed)
+ $('rate').value=[.015,.04,.1,.5].includes(speed)?String(speed):'custom'
+}
+$('toggle').onclick=()=>controls($('tools').hidden)
+$('dismiss').onclick=()=>controls(false)
+$('split').onclick=()=>{stopTour();split=!split;layout();refresh(false)}
+$('follow').onclick=()=>{follow=!follow;timing();draw()}
+$('score').onchange=()=>{whole=!$('score').selectedIndex;settings();draw()}
+$('density').oninput=()=>{density=+$('density').value;settings();draw()}
+$('trail').oninput=()=>{trail=+$('trail').value;settings();draw()}
+$('pace').oninput=()=>{speed=+$('pace').value;settings()}
+$('rate').onchange=()=>{if($('rate').value!=='custom')speed=+$('rate').value;settings()}
+for(const [name,ids] of [['angles',[0,1,5,4]],['zones',[0,6,2,7,8,3]]]){
+ Array.from($(name).children).forEach((button,j)=>button.onclick=()=>{
+  stopTour();camera(ids[j]);draw()
+ })
+}
+function state(){
+ return [0,1].map(i=>$('k'+i).value).concat($('load').selectedIndex,$('home').selectedIndex,mode,Math.round(clock*10)/10,+show,...[yaw,pitch,zoom,center].map(a=>a.toFixed(3)),speed,+split,+whole,+follow,density,trail).join(',')
+}
+
 async function fetchRun(k,j){
  const d=runs[k][j]
  if(d.frames)return
@@ -256,7 +330,7 @@ function changed(){stopTour();return refresh(false)}
 async function refresh(auto){
  play(false)
  const id=++request
- const j=$('load').selectedIndex,ks=[...new Set([$('k0').value,$('k1').value])]
+ const j=$('load').selectedIndex,ks=split?[...new Set([$('k0').value,$('k1').value])]:[$('k1').value]
  if(hosted&&ks.some(k=>!runs[k][j].frames)){
   busy=true;$('status').hidden=false;$('status').textContent='Loading '+ks.map(k=>runs[k][j].name).join(' vs ' )+' · recorded water paths'
   try{await Promise.all(ks.map(k=>fetchRun(k,j)))}catch(e){
@@ -265,10 +339,11 @@ async function refresh(auto){
   }
  }
  if(id!==request)return
- busy=false;$('status').hidden=true;draw()
+ busy=false;$('status').hidden=true;timing();draw()
  if(auto)play(true)
 }
 function select(a,b,j,c){
+ split=true;follow=false;layout()
  $('k0').value=a;$('k1').value=b;$('load').selectedIndex=j;camera(c)
  mode=$('mode').selectedIndex=0;show=true;$('target').textContent='Hide target'
 }
@@ -298,14 +373,18 @@ $('share').onclick=async()=>{
 function restore(){
  const a=location.hash.slice(1).split(','),idx=(v,n)=>Number.isInteger(+v)&&+v>=0&&+v<n?+v:0
  if(Object.hasOwn(runs,a[0])&&Object.hasOwn(runs,a[1])){
-  stopTour();select(a[0],a[1],idx(a[2],5),idx(a[3],5))
-  mode=$('mode').selectedIndex=idx(a[4],3);clock=+a[5]>=0&&+a[5]<=216?+a[5]:102
+  stopTour();select(a[0],a[1],idx(a[2],runs.R1.length),idx(a[3],cameras.length))
+  mode=$('mode').selectedIndex=idx(a[4],3);clock=+a[5]>=0&&+a[5]<=600?+a[5]:102
   show=a[6]!=='0';$('target').textContent=show?'Hide target':'Show target'
   if(a.length>=11&&a.slice(7,11).every(v=>Number.isFinite(+v)&&Math.abs(+v)<1000)&&+a[9]>=.65&&+a[9]<=4)
    [yaw,pitch,zoom,center]=a.slice(7,11).map(Number)
-  if(['0.015','0.04','0.1','0.5'].includes(a[11]))$('rate').value=a[11]
+  if(+a[11]>=.005&&+a[11]<=1)speed=+a[11]
+  split=a[12]!=='0';whole=a[13]==='1';follow=a[14]==='1'
+  if(+a[15]>=5&&+a[15]<=100)density=Math.round(+a[15])
+  trail=idx(a[16],9)
  }
- refresh(false)
+ $('tools').hidden=split||window.innerWidth<981
+ layout();settings();refresh(false)
 }
 window.onhashchange=restore;window.onresize=draw
 restore()

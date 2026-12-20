@@ -121,6 +121,14 @@ int main(int argc,char**argv){
 
     if(!isfinite(gain+speed+res+energy+V)||gain>.05)throw runtime_error("energy");
     if(abs(time-.216)<1e-10)for(auto& s:grid)benchmark+=s->meter.contact;
+    if(getenv("CLEFT") && time<=.216+1e-10){
+       static ofstream out("cleft");
+       if(ns!=1)throw runtime_error("cleft output requires one sector");
+       out<<setprecision(16)<<time;
+       for(double v:S(0).meter.inclusive)out<<" "<<v;
+       for(double v:S(0).meter.center)out<<" "<<v;
+       out<<"\n";
+    }
     if(getenv("CAPTURE"))snapshot(time);
     if(time>=.216-1e-10&&follow&&passage>0)break;
  }
@@ -135,5 +143,6 @@ int main(int argc,char**argv){
    if(s->fired>=0){fired=fired<0?s->fired:min(fired,s->fired);late=max(late,s->fired);}
  }
  cout<<setprecision(12)<<dose<<" "<<first<<" "<<gain<<" "<<err<<" "<<gap<<" "<<cfl<<" "<<res<<" "<<peak*1000<<" "<<spin<<" "<<clear<<" "<<passage<<" "<<S(0).z*1000<<" "<<S(0).V<<" "<<largest*1000<<" "<<work<<" "<<time<<" "<<benchmark<<" "<<outlet<<" "<<through<<" "<<fired<<" "<<peakLoad<<" "<<least*1000<<" "<<late<<" "<<S(0).max97<<" "<<S(0).init*1e6<<endl;
+ return 0;
  }catch(exception&e){cerr<<e.what()<<endl;return 2;}
 }

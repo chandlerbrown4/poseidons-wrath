@@ -26,20 +26,36 @@ def verify():
  assert ' src="'not in html and '%%'not in html.split('<script>')[0]
  data=json.loads(html.split('<script>const runs=')[1].split('</script>')[0])
  assert list(data)==keys
+ scores={r['run']:r for r in records('targets')}
+ assert len(scores)==len(a)
+ for r in a:
+  row=scores[tag(r['model'],int(r['case']),float(r['h']))]
+  assert float(row['cheeks'])==float(r['ml'])
+  for h in ['185','195','205']:
+   total,center=float(row['total'+h]),float(row['center'+h])
+   assert total>=float(r['ml'])-1e-7 and 0<=center<=total
+   assert total-center<=float(r['ml'])+1e-7
  count=0
  for k in keys:
-  assert len(data[k])==5
-  for d,(i,h)in zip(data[k],[(4,1.),(4,1.25),(4,1.5),(2,1.25),(2,1.5)]):
+  for d,(i,h) in zip(data[k],tracks,strict=True):
    q=read(k,i,h)
-   assert len(d['frames'])==73
-   assert d['volume']==q['ml'] and np.isclose(hits(k,i,h)[:,4].sum(),q['ml'])
+   assert d['volume']==q['ml']
+   assert d['whole']==float(scores[tag(k,i,h)]['total195'])
    assert np.allclose(d['radius'],wall(k,q['D'])[0],atol=1e-5)
-   t=vol=0
-   for row,raw in zip(d['frames'],frames(k,i,h),strict=True):
-    assert row[:6]==raw[0] and row[0]>t and row[3]>=vol
-    t,vol=row[0],row[3]
+   t=vol=whole=0
+   for row in d['frames']:
+    assert row[0]>t and row[3]>=vol and row[7]>=whole and row[7]>=row[3]-1e-7
+    t,vol,whole=row[0],row[3],row[7]
     assert len(base64.b64decode(row[6],validate=True))%6==0
-   assert abs(t-.216)<1e-9 and abs(vol-q['ml'])<1e-7
+    if t>=.216-1e-9:
+     assert abs(vol-q['ml'])<1e-7 and abs(whole-d['whole'])<1e-7
+   assert abs(d['frames'][72][0]-.216)<1e-9
+   if (i,h) in tracks[:5]:
+    assert np.isclose(hits(k,i,h)[:,4].sum(),q['ml'])
+    for row,raw in zip(d['frames'][:73],frames(k,i,h),strict=True):
+     assert row[:6]==raw[0]
+   if k in ['R1','F','R3'] and h<=1.25:
+    assert d['frames'][-1][1]*1000+d['L']<=-120 or t>=.599
    count+=1
  assert Image.open('figures/duel.webp').n_frames==73
  assert Path('Poseidons-Wrath.mp4').stat().st_size>0
