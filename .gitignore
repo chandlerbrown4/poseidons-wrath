@@ -1,0 +1,6 @@
+simulate
+__pycache__/
+.DS_Store
+/site/
+extra.py
+preview.py
