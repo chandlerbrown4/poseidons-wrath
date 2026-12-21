@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Watch a pressure-driven iris send water back up. Replay five drops and compare seven simulated bowls.">
+<meta property="og:title" content="Poseidon’s Wrath · Engineering the worst toilet in the world"><meta property="og:image" content="https://chandlerbrown4.github.io/poseidons-wrath/social.jpg">
+<meta name="theme-color" content="#0b1019"><title>Poseidon’s Wrath / The splash test</title><style>%%STYLE%%</style></head>
+<body>
+<header><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#65f3d3" stroke-width="2.4"><path d="M3 2v6q0 8 14 8t14-8V2M17 27V2m-5 5 5-5 5 5M1 6l2-4 4 3M27 5l4-3 2 4"/></svg> POSEIDON’S WRATH</b>
+<span class="meta">GEN 14</span>
+<select id="load" aria-label="Matched drop"><option >40 mm · 200 g / 1 mm grid</option><option>40 mm · 200 g / 1.25 mm grid</option><option>40 mm · 200 g / 1.5 mm grid</option><option>30 mm · 105 g / 1.25 mm grid</option><option>30 mm · 105 g / 1.5 mm grid</option><option>15 mm · 17 g / 1.25 mm grid</option><option>25.4 mm · 49.6 g / 1.25 mm grid</option><option>35 mm · 175 g / 1.25 mm grid</option><option>15 mm · 17 g / 1 mm grid</option><option>25.4 mm · 49.6 g / 1 mm grid</option><option>30 mm · 105 g / 1 mm grid</option><option>35 mm · 175 g / 1 mm grid</option></select>
+<button id="split">Compare</button><button id="toggle">Controls</button><button id="record" title="Replay the 40 mm drop against Classic">40 mm duel</button><button id="tour">Tour</button><button id="share">Share</button><button id="full" aria-label="Full screen">⛶</button><button id="info">Results</button></header>
+<div id="status" role="status">Loading replay…</div><main id="stage">
+<aside id="tools">
+<div class="label">Drop <button id="dismiss" aria-label="Close controls">×</button></div>
+<div id="spec"></div>
+<div class="label">Camera</div>
+<div class="buttons" id="angles"><button>¾ view</button><button>Front</button><button>Side</button><button>Top</button></div>
+<div class="buttons" id="zones"><button>Full bowl</button><button>Rim</button><button>Iris</button><button>Chamber</button><button>Outlet</button><button>Spray</button></div>
+<div class="label">Water</div>
+<label>Particle density <output id="percent"></output><input type="range" min="5" max="100" value="76" id="density"></label>
+<label>Trail length <output id="length"></output><input type="range" min="0" max="8" value="2" id="trail"></label>
+<div class="label">Target</div>
+<select id="score" aria-label="Scoring surface"><option>Cheeks + cleft</option><option>Cheeks only</option></select>
+<p id="note"></p>
+<label>Playback speed <output id="speed"></output><input type="range" min=".005" max="1" step=".005" value="0.04" id="pace"></label>
+<button id="follow">Follow to exit</button>
+</aside>
+<section id="left"><canvas id="view0"></canvas><div class="panel"><select id="k0" aria-label="Left design"></select><div class="meter"><strong id="dose0"></strong> mL</div><small id="detail0"></small><small id="live0"></small></div></section>
+<section><canvas id="view1"></canvas><div class="panel"><select id="k1" aria-label="Right design"></select><div class="meter"><strong id="dose1"></strong> mL</div><small id="detail1"></small><small id="live1"></small></div></section>
+<div id="scope"></div><div id="caption" hidden aria-live="polite"></div></main>
+<footer><div class="row"><button id="play">▶ Play</button><button id="reset" aria-label="Restart">↺</button><input aria-label="Time" id="time" type="range" min="0" max="216" value="102" step=".1"><output id="clock"></output><select id="rate" aria-label="Speed"><option value="0.015">0.015×</option><option selected value="0.04">0.04×</option><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="custom" id="custom" hidden>Custom</option></select></div>
+<div class="row"><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Iris</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option></select><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><button id="target">Hide target</button><span class="meta">DRAG TO ORBIT &nbsp; / &nbsp; PINCH OR SCROLL TO ZOOM</span><span class="key">0 <i></i> 3+ m/s</span></div></footer>
+<dialog id="methods"><button id="close">Close ×</button><h2>How wet would you get?</h2>
+<p id="sample"></p>
+<table><thead><tr><th>Bowl</th><th>Cheeks</th><th>With cleft</th></tr></thead><tbody id="scores"></tbody></table>
+<p>Both columns count each bit of water once, on its first unobstructed hit by 216 ms. The cheek surfaces start 160 mm above the water. The mint oval adds a recessed surface between them at 195 mm. We chose that depth to test the effect of the gap.</p>
+<p>Drag to orbit. Scroll or pinch to zoom. Blue points move slowly, orange ones fastest. Trails show earlier samples. The targets sense contact and let the water keep moving.</p>
+<p>Compare two bowls on the same clock, or follow one G14 capsule through the outlet on the 1 or 1.25 mm grid. Scoring stops at 216 ms either way.</p>
+<p>We added an outlet to four bowls from Poseidon’s Kiss. The three G14 bowls start with an iris sized for each capsule. The solver follows rings of water around a centered, rigid capsule. We drew the seams and finish and spread points around each ring.</p><p><a href="https://github.com/chandlerbrown4/poseidons-wrath#readme" target="_blank" rel="noopener">Read the full study ↗</a> · <a href="https://raw.githubusercontent.com/chandlerbrown4/poseidons-wrath/main/Replay.html" target="_blank" rel="noopener">Save the offline HTML</a></p></dialog>
+<script>%%THREE%%</script><script>const runs=%%DATA%%</script><script>%%JS%%</script><!-- %%LICENSE%% --></body></html>

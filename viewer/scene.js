@@ -5,8 +5,8 @@ let split=false,follow=false,end=216,density=76,trail=2,speed=.04,whole=true
 const selected=()=>runs[$('k1').value][$('load').selectedIndex]
 $('info').onclick=()=>{
  play(false);stopTour()
- $('sample').textContent=$('load').value+' · measured in simulated mL'
- $('scores').innerHTML=Object.values(runs).map(ds=>ds[$('load').selectedIndex]).sort((a,b)=>b.whole-a.whole).map(d=>
+ $('sample').textContent=$('load').value+' · water in mL'
+ $('scores').innerHTML=Object.values(runs).map(ds=>ds[$('load').selectedIndex]).filter(Boolean).sort((a,b)=>b.whole-a.whole).map(d=>
   '<tr><td>'+d.name+'</td><td>'+d.volume.toFixed(2)+'</td><td>'+d.whole.toFixed(2)+'</td></tr>').join('')
  $('methods').showModal()
 }
@@ -14,7 +14,7 @@ $('close').onclick=()=>$('methods').close()
 function panel(id){
  const canvas=$('view'+id),choice=$('k'+id)
  for(const k in runs)choice.add(new Option(runs[k][0].name,k))
- choice.value=id?'R1':'Classic'
+ choice.value=id?'H16':(runs.Classic?'Classic':'R1')
  const current=()=>runs[choice.value][$('load').selectedIndex]
 let renderer
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})}catch(e){canvas.parentNode.append('WebGL unavailable. See the film in the study.');return ()=>{}}
@@ -182,12 +182,13 @@ function update(){
  geo.setDrawRange(0,n)
  geo.attributes.position.needsUpdate=geo.attributes.color.needsUpdate=true
  $('dose'+id).textContent=(whole?row[7]:dose).toFixed(2)
- $('detail'+id).textContent=(whole?d.whole:d.volume).toFixed(2)+' mL at 216 ms'+(d.flex?' · '+(fired>=0?'released':'latched'):' · static')
+ $('tsp'+id).textContent='≈ '+((whole?row[7]:dose)/5).toFixed(1)+' tsp'
+ $('detail'+id).textContent=(whole?d.whole:d.volume).toFixed(2)+' mL total'+(d.flex?' · '+(fired>=0?'released':'initial gap'):' · fixed opening')
  patch.visible=outline.visible=whole
  $('live'+id).textContent=(whole?'Cheeks + cleft':'Cheeks only')+'\n'+
-  (d.flex?'Bore  '+(2*(d.radius[120]+open*1000)).toFixed(1)+' mm\n':'')+
-  'Tip   '+Math.round(z*1000)+' mm\nSpeed '+Math.abs(vz).toFixed(2)+' m/s'+
-  (clock>216?'\nScore frozen'+(z*1000+d.L<=-120?' · tail clear':''):'')
+  (d.flex?'Opening  '+(2*(d.radius[120]+open*1000)).toFixed(1)+' mm\n':'')+
+  'Depth  '+Math.round(-z*1000)+' mm\nSpeed '+Math.abs(vz).toFixed(2)+' m/s'+
+  (clock>216?'\nCounting stopped'+(z*1000+d.L<=-120?' · tail clear':''):'')
 }
 let prev='',width=0,height=0
 choice.onchange=changed
@@ -225,15 +226,35 @@ return ()=>{
 }
 let center=40
 const hosted=typeof manifest!=='undefined'
-const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().flatMap(d=>d.frames.map(f=>Math.ceil(f[6].length/8)*10)))
+const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().filter(Boolean).flatMap(d=>d.frames.map(f=>Math.ceil(f[6].length/8)*10)))
 const sides=[panel(0),panel(1)]
 const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105]]
 const stages=[
- ['Classic','R1',0,0,'01   /   Watch the water squeeze past the 200 g capsule.'],
- ['F','R1',1,2,'02   /   Watch the irises release at different times.'],
- ['F','R1',1,3,'03   /   Compare the spray above the two irises.'],
- ['Custom','R3',3,1,'04   /   A 105 g drop through Custom #18 and R3.']
+ [runs.Classic?'Classic':'R1','H16',0,0,'1 / 4   The orange capsule stands in for poop. Watch the water rise.'],
+ ['N2d','H16',12,3,'2 / 4   Same small poop. The tighter opening sends more water up.'],
+ ['R1','H16',3,2,'3 / 4   Watch the green opening widen to let the poop through.'],
+ ['C0','H16',12,0,'4 / 4   C0 opens earlier. More room to pass can mean less splash.']
 ]
+const explanations={
+ H16:'H16 squeezes water upward through a narrow gap, then opens to let the poop pass.',
+ C0:'C0 opens early for small poops. It let 53 of 54 through on time.',
+ C1:'C1 gives small poops more room. That also lets more water stay in the bowl.',
+ N2d:'N2d sends a lot of water up on large drops. Small ones often stay dry.',
+ R1:'R1 leaves a narrow gap around small poops to push water up.',
+ F:'F won the first search, when we counted only water that hit the cheeks.',
+ R3:'R3 hit the target on all 15 original drops but missed one exit deadline.'
+}
+function matchDrop(){
+ const keys=split?[$('k0').value,$('k1').value]:[$('k1').value]
+ const available=i=>keys.every(k=>runs[k][i])
+ const menu=$('load'),j=menu.selectedIndex
+ if(!available(j)){
+  const original=Object.values(runs).map(ds=>ds[j]).find(Boolean)
+  const same=runs.R1.findIndex((d,i)=>available(i)&&d.D===original?.D)
+  menu.selectedIndex=same<0?1:same
+ }
+ Array.from(menu.options||[]).forEach((opt,i)=>{opt.disabled=!available(i);opt.hidden=!available(i)})
+}
 let busy=false,request=0,stage=-1,timer,raf
 function draw(){
  if(busy)return
@@ -257,7 +278,7 @@ function tick(now){
  }else raf=requestAnimationFrame(tick)
 }
 function stopTour(){
- clearTimeout(timer);stage=-1;$('tour').textContent='Tour';$('caption').hidden=true
+ clearTimeout(timer);stage=-1;$('tour').textContent='Take a tour';$('caption').hidden=true
 }
 function camera(i){
  $('home').selectedIndex=i
@@ -286,8 +307,9 @@ function timing(){
  $('time').max=end
  $('follow').disabled=!canFollow
  $('follow').className=follow?'active':''
- $('follow').textContent=follow?'Stop at 216 ms':canFollow?'Follow to exit · '+Math.round(last)+' ms':split?'Exit in single view':'Exit on G14 · 1 or 1.25 mm'
- $('spec').textContent=d.D+' × '+d.L+' mm  /  '+d.speed+' m/s'
+ $('follow').textContent=follow?'Stop at 216 ms':canFollow?'Follow to exit · '+Math.round(last)+' ms':split?'Switch to one bowl to see exit':'Replay ends at 216 ms'
+ $('spec').textContent=d.D+' mm wide · '+d.L+' mm long · '+d.speed+' m/s at entry'
+ $('design').textContent=explanations[$('k1').value]||'This bowl has fixed walls. Its shape comes from the original Poseidon’s Kiss study.'
 }
 function settings(){
  $('scope').textContent=whole?'Cheeks + cleft':'Cheeks only'
@@ -329,10 +351,12 @@ async function fetchRun(k,j){
 function changed(){stopTour();return refresh(false)}
 async function refresh(auto){
  play(false)
+ matchDrop()
+ $('follow').disabled=true
  const id=++request
  const j=$('load').selectedIndex,ks=split?[...new Set([$('k0').value,$('k1').value])]:[$('k1').value]
  if(hosted&&ks.some(k=>!runs[k][j].frames)){
-  busy=true;$('status').hidden=false;$('status').textContent='Loading '+ks.map(k=>runs[k][j].name).join(' vs ' )+' · recorded water paths'
+  busy=true;$('status').hidden=false;$('status').textContent='Loading '+ks.map(k=>runs[k][j].name).join(' vs ' )+'…'
   try{await Promise.all(ks.map(k=>fetchRun(k,j)))}catch(e){
    if(id===request){$('status').textContent='Could not load replay. Tap to retry.';$('status').onclick=()=>refresh(auto)}
    return
@@ -353,7 +377,7 @@ function guide(i){
  select(a,b,j,c);clock=0;refresh(true)
 }
 $('tour').onclick=()=>{if(stage<0)guide(0);else{play(false);stopTour()}}
-$('record').onclick=()=>{stopTour();select('Classic','R1',0,0);clock=0;refresh(true)}
+$('record').onclick=()=>{stopTour();select(runs.Classic?'Classic':'R1','H16',0,0);clock=0;refresh(true)}
 $('play').onclick=()=>{stopTour();play(!playing)}
 $('time').oninput=()=>{stopTour();play(false);clock=+$('time').value;draw()}
 $('reset').onclick=()=>{stopTour();play(false);clock=0;draw()}

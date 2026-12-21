@@ -19,9 +19,9 @@ def verify():
   if float(q['passTime'])<0:
    late=json.loads(Path('late',tag(k,i,1.25)+'.json').read_text())
    assert 'error'not in late and late['passTime']>.60 and late['captured216']==float(q['captured216'])
- for doc in ['README.md','METHODS.md']:
+ for doc in ['README.md','METHODS.md','STUDY.md','g15/README.md','g16/README.md']:
   for link in re.findall(r'\]\(([^)]+)\)',Path(doc).read_text()):
-   if not link.startswith('https://'):assert Path(link.split('#')[0]).exists(),link
+   if not link.startswith('https://'):assert (Path(doc).parent/link.split('#')[0]).exists(),link
  html=Path('Replay.html').read_text()
  assert ' src="'not in html and '%%'not in html.split('<script>')[0]
  data=json.loads(html.split('<script>const runs=')[1].split('</script>')[0])

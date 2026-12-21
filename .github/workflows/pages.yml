@@ -20,6 +20,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: node viewer/check.cjs
       - run: python3 pages.py
+      - run: node viewer/check.cjs site/index.html
+      - run: node viewer/check.cjs site/Poseidons-Wrath.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from scipy.interpolate import PchipInterpolator
 import numpy as np
 import json, subprocess, tempfile, os, sys, time, shutil
-root=Path(__file__).resolve().parent
+root=Path(__file__).resolve().parent.parent
 os.chdir(root)
 walls=json.loads(Path('data/walls.json').read_text())
 genes=json.loads(Path('solver/genes.json').read_text())
@@ -24,8 +24,18 @@ def wall(k,D):
   w,_=wall('F',D)
   if k=='Open':w[abs(z)<18]=49.8
   return w,dict(NOZZLE=49,PORTS=0,MASS=1e30) if k=='Locked' else {}
- a,b,d,c,e,t,s,p,g,m,f=genes[k]
- r=D/2+np.interp(D,[15,40],[a,b])
+ spec=genes[k]
+ if isinstance(spec,dict):
+  # A diameter follower sets both the starting bore and the release depth.
+  # Chamber, lip shape, spring, mass and damping stay fixed for every drop.
+  a,b,d,c,e,t,s,p,g,m,f=spec['hardware'][:11]
+  diam,gaps,depths=np.array(spec['cam']).T
+  gap=float(np.interp(D,diam,gaps))
+  t=float(np.interp(D,diam,depths))
+ else:
+  a,b,d,c,e,t,s,p,g,m,f,*mid=spec
+  gap=np.interp(D,[15,25.4,30,40],[a,mid[1],mid[0],b]) if len(mid)==2 else np.interp(D,[15,30,40],[a,mid[0],b]) if mid else np.interp(D,[15,40],[a,b])
+ r=D/2+gap
  w=PchipInterpolator([-120,-80,-49,-31,-18,18,40,85,140],[45,46,42,c,49.8,49.8,59,110,170])(z)
  mask=abs(z)<18
  w[mask]=PchipInterpolator([-18,-d,0,18],[43,r,r,43])(z[mask])

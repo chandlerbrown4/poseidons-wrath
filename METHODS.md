@@ -1,5 +1,22 @@
 # Methods and reproducibility
 
+## Watch the replay locally
+
+The [public viewer](https://chandlerbrown4.github.io/poseidons-wrath/) works without installing anything. To serve your own copy, run these commands in the repository root with Python 3.12. Open `http://localhost:8000` in a browser that supports WebGL.
+
+```sh
+python3 pages.py
+python3 -m http.server 8000 --directory site
+```
+
+The build combines the original 84 recordings in [Replay.html](Replay.html) with 34 more in [viewer/recordings](viewer/recordings). It also writes a standalone file, `site/Poseidons-Wrath.html`, with 46 recordings for five designs. You can open that file offline.
+
+## How to read the studies
+
+The **iris** is the opening that widens to let the poop pass. The **gap** is the space on either side of the poop. The **grid** divides the water into small cells for the calculation. Fine grids use smaller cells. Replaying the same drop on a different grid helps us see how much the answer depends on cell size.
+
+The sections below describe the [original seven bowls](STUDY.md). [Generation 15](g15/README.md) counted the cleft during the search. [Generation 16](g16/README.md) tried to keep the splash while letting more sizes through. Each study includes its own results and instructions.
+
 [Return to the paper](README.md) · [Both target scores](data/targets.csv) · [Original measurements](data/results.csv) · [Paired statistics](data/paired.csv) · [Outlet checks](data/clearance.csv)
 
 ## 1. Whose toilet is this?
@@ -21,7 +38,7 @@ The [original experiment](https://github.com/noclipepe/poseidons-kiss/blob/9c424
 
 ## 2. Matched cases
 
-Every design receives the same centered, vertical, rigid capsule, initially tangent to still water at time zero. The slots in each row of [run.py](run.py) are diameter and tip-to-tip length in mm, mass in grams and initial downward speed in m/s.
+Every design receives the same centered, vertical, rigid capsule, initially tangent to still water at time zero. The slots in each row of [run.py](research/run.py) are diameter and tip-to-tip length in mm, mass in grams and initial downward speed in m/s.
 
 | Case | Diameter | Length | Mass | Speed |
 |---|---:|---:|---:|---:|
@@ -45,7 +62,7 @@ An ideal gauge gives the iris the capsule diameter D before entry. The starting 
 | R1 |2.25 / 5.45|72.07|110.8|76200|21.62|
 | R3 |2.65 / 4.04|70.81|142.9|103288|20.12|
 
-The complete shape functions are in [run.py](run.py) and [genes.json](solver/genes.json). The Open control replaces the insert by a 49.8 mm radius bore. Locked preserves F’s case-specific gap and suppresses motion using zero spring and effectively infinite inertia. Both controls retain the surrounding chamber. They test opening geometry and motion separately. Neither tests how to build the gauge.
+The complete shape functions are in [run.py](research/run.py) and [genes.json](solver/genes.json). The Open control replaces the insert by a 49.8 mm radius bore. Locked preserves F’s case-specific gap and suppresses motion using zero spring and effectively infinite inertia. Both controls retain the surrounding chamber. They test opening geometry and motion separately. Neither tests how to build the gauge.
 
 ## 4. Solver and scoring
 
@@ -83,8 +100,8 @@ To check the archive and rebuild the hosted viewer from the portable file, run t
 
 ```sh
 python3 -m pip install -r requirements.txt
-python3 analyze.py
-python3 verify.py
+python3 research/analyze.py
+python3 research/verify.py
 node viewer/check.cjs
 python3 pages.py
 ```
@@ -95,9 +112,9 @@ To repeat the target comparison and rebuild the 84 replays, start in a clean che
 sh build.sh
 c++ -std=c++17 solver/test_contact.cpp -o /tmp/wrath-contact
 /tmp/wrath-contact
-python3 rescore.py
-python3 replay.py
-python3 verify.py
+python3 research/rescore.py
+python3 research/replay.py
+python3 research/verify.py
 ```
 
 To regenerate the original simulation archive as well, run the following in a separate clean checkout before the target comparison. Keep the supplied wall profiles. Each runner skips completed files.
@@ -110,9 +127,9 @@ mv raw raw-original
 mkdir data
 cp data-original/walls.json data/
 sh build.sh
-python3 run.py
-python3 late.py
-python3 analyze.py
+python3 research/run.py
+python3 research/late.py
+python3 research/analyze.py
 ```
 
 ## 7. Data dictionary
@@ -121,7 +138,7 @@ python3 analyze.py
 - **results.csv** has one scoring window per model, case and spacing h (mm). D and L are mm, g is grams, v is m/s. ml and captured216 are first-contact mL. peak is mm. max97 is a count. initialMl includes the submerged extension.
 - **clearance.csv** contains longer diagnostics. passTime is seconds, negative if uncleared. tip and travel are mm. ml can include late hits. Use captured216 for comparisons. first uses 1 as the no-hit sentinel. fired uses −1 for no release.
 - **summary.csv** lists per-grid means, medians, maxima, positive hits, hits ≥0.05 mL, high events, maximum recorded height and means by subset. **paired.csv** reports F minus each comparator. n = 10 selects the new cases.
-- **raw** contains sampled frames and contacts for the 30 and 40 mm examples. Contact columns are time (s), x, y, z (m) and volume (mL). Reflect each quadrant sample four ways with one quarter weight. The display thins the liquid markers. Counts and volumes always come from the full solver. [frames.h](solver/frames.h) and [replay.py](replay.py) define the binary layout.
+- **raw** contains sampled frames and contacts for the 30 and 40 mm examples. Contact columns are time (s), x, y, z (m) and volume (mL). Reflect each quadrant sample four ways with one quarter weight. The display thins the liquid markers. Counts and volumes always come from the full solver. [frames.h](solver/frames.h) and [replay.py](research/replay.py) define the binary layout.
 
 For an optional headless geometry check with a current Node.js installation, run `node viewer/check.cjs`. To verify the movie stream, run `ffmpeg -v error -i Poseidons-Wrath.mp4 -f null -`. Neither check requires a network connection.
 
@@ -135,7 +152,7 @@ For the publication artwork use the supplied renders, or rebuild them with Blend
 
 ```sh
 python3 -m pip install -r art/requirements.txt
-export PYTHONPATH=.
+export PYTHONPATH=.:research
 # Optional regeneration of the supplied static Blender passes
 python3 art/profiles.py
 blender -b --factory-startup -P art/studio.py
@@ -146,4 +163,4 @@ python3 art/story.py
 python3 art/movie.py
 ```
 
-GitHub Actions runs the headless viewer check and [pages.py](pages.py) before deploying only the generated site directory. The hosted page loads only the tracks you choose. Single-bowl mode can follow each finalist through the outlet at 1 and 1.25 mm. The score stays fixed after 216 ms. Older shared links preserve the original cheek score. It requires WebGL and browser gzip decompression support. The portable [Replay.html](Replay.html) embeds the same tracks without network requests. The [1200 × 630 sharing image](figures/social.jpg) is the site's Open Graph preview.
+GitHub Actions runs the headless viewer check and [pages.py](pages.py) before deploying only the generated site directory. The hosted page loads only the tracks you choose. Single-bowl mode can follow each finalist through the outlet at 1 and 1.25 mm. The score stays fixed after 216 ms. Older shared links preserve the original cheek score. It requires WebGL and browser gzip decompression support. The archived [Replay.html](Replay.html) embeds the 84 original tracks. The [1200 × 630 sharing image](figures/social.jpg) is the site's Open Graph preview.

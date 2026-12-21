@@ -21,9 +21,11 @@ def payload(k,i,h):
  q=read(k,i,h);w,pars=wall(k,q['D'])
  assert not q.get('error')
  record=json.loads(Path('scores',tag(k,i,h)+'.json').read_text())
+ folder='extended' if Path('extended',tag(k,i,h)+'.bin').exists() else 'raw'
+ return encode_frames(k,i,h,q,w,pars,record,folder)
+def encode_frames(k,i,h,q,w,pars,record,folder):
  times,curve=np.array(record['curve']).T
  rows=[]
- folder='extended' if Path('extended',tag(k,i,h)+'.bin').exists() else 'raw'
  cutoff=None
  for (t,tip,o,dose,fired,v),pts in frames(k,i,h,folder):
   late=t>.216000001
@@ -37,8 +39,8 @@ def payload(k,i,h):
  return dict(whole=record['result']['total195'],speed=q['v'],name=labels[k],radius=w.round(5).tolist(),flex=pars.get('FLEX'),D=q['D'],L=q['L'],frames=rows,volume=q['ml'],peak=q['peak'])
 if __name__=='__main__':
  data={k:[payload(k,i,h)for i,h in tracks]for k in keys}
- html=Path('viewer/index.html').read_text()
- for tag_,path in [('STYLE','style.css'),('THREE','three.min.js'),('JS','scene.js'),('LICENSE','THREE-LICENSE')]:html=html.replace('%%'+tag_+'%%',Path('viewer/'+path).read_text())
+ html=Path('viewer/archive/index.html').read_text()
+ for tag_,path in [('STYLE','style.css'),('THREE','three.min.js'),('JS','scene.js'),('LICENSE','THREE-LICENSE')]:html=html.replace('%%'+tag_+'%%',Path('viewer/'+('archive/' if path in ['style.css','scene.js'] else '')+path).read_text())
  html=html.replace('%%DATA%%',json.dumps(data,separators=(',',':')))
  assert '%%DATA%%'not in html and ' src="'not in html and html.count('</script>')==3
  Path('Replay.html').write_text(html)

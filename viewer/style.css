@@ -35,3 +35,18 @@ table{width:100%;font-variant-numeric:tabular-nums;text-align:right;border-colla
 #scope{display:none}
 .split #scope{display:block;position:absolute;right:14px;top:12px;color:#8df4d9;background:#10202acf;font:11px ui-monospace,monospace;padding:6px;border-radius:4px;pointer-events:none}
 @media(max-width:700px){.split #scope{font-size:10px;right:6px;top:8px}.split #detail0,.split #detail1{max-width:100px;font-size:9px}}
+#tools .intro,#tools #design{font:13px/1.5 system-ui;color:#deebfa}
+#tools #design{border-left:2px solid #70efcf;padding-left:10px}
+#tools .label{margin-top:15px}
+.count{margin-top:12px;color:#d5e2f0;font-size:12px}
+.meter span{color:#e2ecfb;margin-left:12px;font-size:13px;white-space:nowrap}
+#methods b{display:inline;letter-spacing:0;color:#8cf8da}
+#methods h3{font-size:15px;margin:22px 0 8px}
+#methods summary{cursor:pointer;color:#8cf8da}
+#methods{max-height:86dvh}
+#play{min-width:78px}
+#status{max-width:85vw}
+#tools{width:258px}
+@media(max-width:1100px){header{flex-wrap:wrap}#load{max-width:190px}header b{letter-spacing:1px}}
+@media(max-width:700px){.split .meter span,.split .count{display:none}.count{margin-top:5px}.meter span{font-size:11px}#play{min-width:55px}#tour{white-space:nowrap}header b{width:auto}#load{max-width:48vw}header button{font-size:10px}#home{width:21vw}#tools{max-width:84vw}}
+@media(max-width:420px){header{gap:4px}#full{font-size:12px}#tour{padding:5px 2px}.panel select{max-width:43vw}}
