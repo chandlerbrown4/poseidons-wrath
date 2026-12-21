@@ -81,9 +81,9 @@ The simulation gives each iris the capsule diameter before the drop. F starts wi
 
 A catch holds the iris nearly shut while water rushes up around the capsule. The catch releases when the tip reaches a preset depth or the lip moves 0.48 mm, whichever comes first. Water pressure can then push the iris open against a spring.
 
-[![R1 section replay showing the moving throat, measured bore, tip depth and accumulated target volume](figures/iris.webp)](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,R1,0,2,0,72)
+[![R1 section replay showing the moving throat, measured bore, tip depth and accumulated target volume](figures/iris.webp)](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,R1,0,2,0,72,1,0.32,0.16,2.8,0,0.04,0,1)
 
-*The original R1 replay shows the cheek counter and the measured opening on the 1 mm grid. [Watch the iris release.](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,R1,0,2,0,72)*
+*The R1 close-up shows the opening and total water reaching the cheeks and cleft on the 1 mm grid. [Watch the iris release.](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,R1,0,2,0,72,1,0.32,0.16,2.8,0,0.04,0,1)*
 
 ### How much did the spring help?
 

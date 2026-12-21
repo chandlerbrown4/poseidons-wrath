@@ -79,10 +79,13 @@ def search():
   label(im,1381,y,f"{a['score']:.2f}",22,c,3,'rm')
  label(im,60,753,'180 runs    /    Orange marks missed exits. Mint bars mark the three finalists.',24,muted,3)
  return im
-def iris(j):
+def iris(j, inclusive=False):
  k='R1';i=4;h=1
  im=page('IRIS TELEMETRY','R1   /   40 mm   /   1 mm GRID')
  (t,tip,o,ml,fire,v),pts=samples(k,i,h)[j]
+ if inclusive:
+  times,curve=contact_curve(k,h)
+  ml=curve[np.searchsorted(times,t+1e-10,side='right')-1]
  d=ImageDraw.Draw(im);x=427;y=437;s=4.5
  w,params=shape(k,i);w=w.copy();mask=abs(z)<18
  w[mask]+=o*1000*np.maximum(0,(43-w[mask])/(43-w[120]))**params['FLEX']
@@ -109,7 +112,7 @@ def iris(j):
   if rad:d.line([xy(-rad,j0),xy(rad,j0)],orange,5)
  label(im,874,202,'R1    /    SECTION',25,muted,3)
  label(im,871,279,'Released' if fire>=0 else 'Latched',55,cyan,2)
- for n,(tag,val)in enumerate([('BORE',f'{w[120]*2:.1f} mm'),('TIP DEPTH',f'{-low:.0f} mm'),('DELIVERED',f'{ml:.2f} mL')]):
+ for n,(tag,val)in enumerate([('OPENING' if inclusive else 'BORE',f'{w[120]*2:.1f} mm'),('TIP DEPTH',f'{-low:.0f} mm'),('ON TARGET' if inclusive else 'DELIVERED',f'{ml:.2f} mL')]):
   yy=401+n*95
   label(im,873,yy,tag,22,muted,3);label(im,1366,yy,val,33,white,1,'rm')
   rule(im,(872,yy+46,1367,yy+46),'#465369')
@@ -120,4 +123,4 @@ if __name__=='__main__':
  search().save('figures/search.png')
  encode('evolution',(evolution(j)for j in range(6)),2150,1160)
  encode('physics',(diagram(j)for j in range(56)),110)
- encode('iris',(iris(j)for j in range(73)),78)
+ encode('iris',(iris(j,inclusive=True)for j in range(73)),78)
