@@ -6,6 +6,12 @@ struct Receiver {
  double inclusive[3]={},center[3]={};
  pk_target target=pk_defaults();
  double via=0,contact=0,first=1,blocked=0;
+ // Same quadrant weights as the score. Coordinates in mm, time in seconds.
+ void record(double t,double x,double y,double ml,int centerHit){
+    if(!getenv("CONTACT_MAP") || t>.2160000001)return;
+    static ofstream mapFile("landing.csv");
+    mapFile<<setprecision(15)<<t<<","<<x*1000<<","<<y*1000<<","<<ml<<","<<centerHit<<"\n";
+ }
  void track(Particle& p,double z,double r,double t,double dt,double start){
     if(max(p.z,z)<.14)return;
     int n=ns==1?24:96/ns;
@@ -29,11 +35,14 @@ struct Receiver {
                 p.midline[h]|=1ull<<j;
                 inclusive[h]+=sample.volume_m3*1e6;
                 center[h]+=sample.volume_m3*1e6;
+                if(h==1)record(t-dt+f*dt,x*.040,y*.080,sample.volume_m3*1e6,1);
                 continue;
              }
           }
-          if(hit.kind==1&&hit.point[2]<=.205&&!hit.interior_start)
+          if(hit.kind==1&&hit.point[2]<=.205&&!hit.interior_start){
              inclusive[h]+=hit.volume_m3*1e6;
+             if(h==1)record(hit.time_s,hit.point[0],hit.point[1],hit.volume_m3*1e6,0);
+          }
        }
        if(hit.kind){
           p.stopped|=1ull<<j;

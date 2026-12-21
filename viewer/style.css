@@ -50,3 +50,5 @@ table{width:100%;font-variant-numeric:tabular-nums;text-align:right;border-colla
 @media(max-width:1100px){header{flex-wrap:wrap}#load{max-width:190px}header b{letter-spacing:1px}}
 @media(max-width:700px){.split .meter span,.split .count{display:none}.count{margin-top:5px}.meter span{font-size:11px}#play{min-width:55px}#tour{white-space:nowrap}header b{width:auto}#load{max-width:48vw}header button{font-size:10px}#home{width:21vw}#tools{max-width:84vw}}
 @media(max-width:420px){header{gap:4px}#full{font-size:12px}#tour{padding:5px 2px}.panel select{max-width:43vw}}
+
+dialog img{display:block;width:100%;height:auto;border-radius:8px}dialog #close{position:sticky;top:0;z-index:2}

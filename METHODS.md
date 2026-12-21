@@ -9,7 +9,30 @@ python3 pages.py
 python3 -m http.server 8000 --directory site
 ```
 
-The build combines the original 84 recordings in [Replay.html](Replay.html) with 34 more in [viewer/recordings](viewer/recordings). It also writes a standalone file, `site/Poseidons-Wrath.html`, with 46 recordings for five designs. You can open that file offline.
+The build combines the original 84 recordings in [Replay.html](Replay.html) with 45 more in [viewer/recordings](viewer/recordings). It also writes a standalone file, `site/Poseidons-Wrath.html`, with 51 recordings for five designs. You can open that file offline.
+
+## The H16 record drop
+
+Case 39 in [the run ledger](g16/runs.csv) is the largest H16 hit in the 54-drop comparison. It uses a 39.82337 mm wide, 180.39121 mm long, 222.22804 g capsule at 1.66764 m/s. The 1.25 mm run delivered 53.9603 mL by 216 ms. The tail passed the outlet at 345.52 ms. The new replays use index 14, preserving existing links. These are repeat runs of the same input, so they add no independent trials.
+
+[First contacts](g16/landing.csv.gz) are headerless rows of time in seconds, x and y in mm, volume in mL and a center flag (1 for the central oval, 0 for either cheek). The coordinates cover one quadrant. Mirror across both axes and give each copy one quarter of the volume. The animation bins projected positions at 1 mm, smooths with a 3 mm Gaussian and shows cumulative mL per projected square centimeter. Its numbers sum the unsmoothed weights. The map measures first contact, not how water spreads on skin.
+
+The housing and exploded assembly use H16’s starting profile for this capsule. The ring supports and seams illustrate one construction. The close-up uses the recorded motion. The two bowls in the opening clip use the nearest recorded time steps at roughly 3 ms intervals. The size chart uses cases 0–43 in the ledger and 44–53 in [the final tests](g16/final-tests.json).
+
+To regenerate from the repository root, use the dependencies in section 8. The Blender step is optional if you keep the supplied hardware renders.
+
+```sh
+export PYTHONPATH=.:research
+sh build.sh
+python3 research/peak.py
+python3 art/profiles.py
+blender -b --factory-startup -P art/studio.py -- H16 H16-explode
+python3 art/record.py
+python3 art/impacts.py
+python3 pages.py
+node viewer/check.cjs site/index.html
+node viewer/check.cjs site/Poseidons-Wrath.html
+```
 
 ## How to read the studies
 

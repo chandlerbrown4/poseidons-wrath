@@ -31,10 +31,15 @@ if(online){
  scripts[0]='const runs='+JSON.stringify(data)
 }
 vm.runInNewContext(scripts.join('\n'),env)
-const latest=Boolean(data.H16&&data.H16.length===14)
+const latest=Boolean(data.H16&&data.H16.length===15)
 if(latest){
  assert.equal(nodes.k1.value,'H16')
- assert.equal(Object.values(data).flat().filter(Boolean).length,online?118:46)
+ assert.equal(nodes.load.selectedIndex,14)
+ assert.equal(data.H16[14].whole.toFixed(2),'53.96')
+ assert.equal(data.H16[14].D,39.82337)
+ assert.equal(data.H16[14].frames[72][7].toFixed(2),'53.96')
+ if(online)assert.equal(data.Classic[14].whole,0)
+ assert.equal(Object.values(data).flat().filter(Boolean).length,online?129:51)
 }else if(process.argv[2]){
  assert.equal(nodes.k0.value,'R1')
  if(data.H16){assert.equal(nodes.load.selectedIndex,6);nodes.load.selectedIndex=0;nodes.load.onchange()}
@@ -45,7 +50,7 @@ assert.equal(nodes.left.hidden,true)
 nodes.follow.onclick()
 assert(nodes.time.max>216)
 nodes.time.value=String(nodes.time.max);nodes.time.oninput()
-assert.equal(nodes.dose1.textContent,data[nodes.k1.value][0].whole.toFixed(2))
+assert.equal(nodes.dose1.textContent,data[nodes.k1.value][latest?14:0].whole.toFixed(2))
 assert.match(nodes.live1.textContent,/tail clear/)
 nodes.split.onclick()
 assert.equal(nodes.left.hidden,false)

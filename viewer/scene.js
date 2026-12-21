@@ -1,10 +1,13 @@
 'use strict'
 const $=id=>document.getElementById(id),T=window.THREE,pi=Math.PI,tau=2*pi
-let yaw=.25,pitch=.2,zoom=1,clock=102,mode=0,show=true,playing=false,last=0
+let yaw=.25,pitch=.2,zoom=1,clock=114,mode=0,show=true,playing=false,last=0
 let split=false,follow=false,end=216,density=76,trail=2,speed=.04,whole=true
+const recordIndex=14
+$('load').selectedIndex=recordIndex
 const selected=()=>runs[$('k1').value][$('load').selectedIndex]
 $('info').onclick=()=>{
  play(false);stopTour()
+ $('recordMap').hidden=$('load').selectedIndex!==recordIndex
  $('sample').textContent=$('load').value+' · water in mL'
  $('scores').innerHTML=Object.values(runs).map(ds=>ds[$('load').selectedIndex]).filter(Boolean).sort((a,b)=>b.whole-a.whole).map(d=>
   '<tr><td>'+d.name+'</td><td>'+d.volume.toFixed(2)+'</td><td>'+d.whole.toFixed(2)+'</td></tr>').join('')
@@ -230,7 +233,7 @@ const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().f
 const sides=[panel(0),panel(1)]
 const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105]]
 const stages=[
- [runs.Classic?'Classic':'R1','H16',0,0,'1 / 4   The orange capsule stands in for poop. Watch the water rise.'],
+ [runs.Classic?'Classic':'R1','H16',recordIndex,0,'1 / 4   The orange capsule stands in for poop. Watch the water rise.'],
  ['N2d','H16',12,3,'2 / 4   Same small poop. The tighter opening sends more water up.'],
  ['R1','H16',3,2,'3 / 4   Watch the green opening widen to let the poop through.'],
  ['C0','H16',12,0,'4 / 4   C0 opens earlier. More room to pass can mean less splash.']
@@ -377,7 +380,7 @@ function guide(i){
  select(a,b,j,c);clock=0;refresh(true)
 }
 $('tour').onclick=()=>{if(stage<0)guide(0);else{play(false);stopTour()}}
-$('record').onclick=()=>{stopTour();select(runs.Classic?'Classic':'R1','H16',0,0);clock=0;refresh(true)}
+$('record').onclick=()=>{stopTour();select(runs.Classic?'Classic':'R1','H16',recordIndex,0);clock=0;refresh(true)}
 $('play').onclick=()=>{stopTour();play(!playing)}
 $('time').oninput=()=>{stopTour();play(false);clock=+$('time').value;draw()}
 $('reset').onclick=()=>{stopTour();play(false);clock=0;draw()}

@@ -1,6 +1,6 @@
 """Build GitHub Pages and the standalone Generation 16 replay with Python 3.10+."""
 from pathlib import Path
-import gzip, hashlib, json, shutil
+import base64, gzip, hashlib, json, shutil
 from research.recordings import read
 
 site=Path('site')
@@ -11,10 +11,10 @@ js=(viewer/'scene.js').read_text()
 template=(viewer/'index.html').read_text().replace('%%STYLE%%',(viewer/'style.css').read_text()).replace('%%JS%%',js)
 runs=read('Replay.html')
 for tests in runs.values():
-    tests.extend([None,None])
+    tests.extend([None]*3)
 for path in sorted((viewer/'recordings').glob('*.json.gz')):
     key,j=path.name.split('.')[0].split('-')
-    tests=runs.setdefault(key,[None]*14)
+    tests=runs.setdefault(key,[None]*15)
     assert tests[int(j)] is None
     tests[int(j)]=json.loads(gzip.decompress(path.read_bytes()))
 names={'H16':'H16 · Hybrid','C0':'C0 · Early release','C1':'C1 · Wide opening','N2d':'N2d · Large drops','R1':'R1 · Small drops',
@@ -26,11 +26,16 @@ for k,tests in runs.items():
         if d:
             d['name']=names[k]
             assert abs(d['frames'][-1][7]-d['whole'])<1e-7
-assert sum(bool(d) for tests in runs.values() for d in tests)==118
+assert sum(bool(d) for tests in runs.values() for d in tests)==129
 def compact(data):
     return json.dumps(data,separators=(',',':'))
 portable={k:runs[k] for k in ('H16','C0','C1','N2d','R1')}
 html=template.replace('%%THREE%%',(viewer/'three.min.js').read_text()).replace('%%LICENSE%%',(viewer/'THREE-LICENSE').read_text())
+for graphic in ('h16-landing.webp','h16-sizes.png'):
+    path=Path('figures')/graphic
+    shutil.copy(path,site)
+    encoded=base64.b64encode(path.read_bytes()).decode()
+    html=html.replace('src="'+graphic+'"',f'src="data:image/{path.suffix[1:]};base64,{encoded}"')
 (site/'Poseidons-Wrath.html').write_text(html.replace('%%DATA%%',compact(portable)))
 capacity=0
 for k,tests in runs.items():
@@ -47,4 +52,4 @@ html=html.replace('const runs=%%DATA%%','const manifest={capacity:'+str(capacity
 (site/'index.html').write_text(html)
 for path in (viewer/'three.min.js',viewer/'THREE-LICENSE',Path('figures/social.jpg')):
     shutil.copy(path,site)
-print('Built 118 hosted tracks and 46 offline tracks.')
+print('Built 129 hosted tracks and 51 offline tracks.')

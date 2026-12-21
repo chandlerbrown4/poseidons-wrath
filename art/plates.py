@@ -34,7 +34,7 @@ def metal(k,size):
  px[:,:,:3]=np.clip((px[:,:,:3].astype(float)/255)**1.62*209,0,255)
  return Image.fromarray(px).resize((size,size),Image.Resampling.LANCZOS)
 def shell(im,k,x,y,s):
- size=round(s*(550 if k=='explode'else 460))
+ size=round(s*(550 if k.endswith('explode')else 460))
  a=metal(k,size);im.paste(a,(round(x-size/2),round(y-size/2)),a)
 def arc(im,cx,cy,r,depth,c,w=1):
  ImageDraw.Draw(im).ellipse((cx-r,cy-depth,cx+r,cy+depth),outline=c,width=w)
@@ -50,6 +50,8 @@ def rear(k,cx,cy,sc):
  return img
 @lru_cache(8)
 def samples(k,i,h):
+ if i==39:
+  return list(frames(k,i,h,'g16/cache/peak-'+k))
  return list(frames(k,i,h))
 def spray(img,k,j,cx,cy,s,i=4,h=1,body=True,target=True):
  (t,tip,op,ml,fired,v),pts=samples(k,i,h)[j]
@@ -89,19 +91,21 @@ def spray(img,k,j,cx,cy,s,i=4,h=1,body=True,target=True):
  img.paste(Image.fromarray(arr))
  return t,ml,fired,op
 @lru_cache(None)
-def contact_curve(k,h):
+def contact_curve(k,h,i=4):
+ if i==39:
+  return np.loadtxt('g16/cache/peak-'+k+'/cleft')[:,[0,2]].T
  path=Path('scores',tag(k,4,h)+'.json')
  if path.exists():return np.asarray(json.loads(path.read_text())['curve']).T
  data=json.loads(Path('Replay.html').read_text().split('<script>const runs=')[1].split('</script>')[0])
  return np.asarray([(r[0],r[7]) for r in data[k][tracks.index((4,h))]['frames']]).T
-def duel(j,left='Classic',right='R1',h=1,inclusive=False):
- im=page('MATCHED ENTRY',f'40 mm   /   200 g   /   {h:.2f} mm GRID')
+def duel(j,left='Classic',right='R1',h=1,inclusive=False,i=4):
+ im=page('MATCHED ENTRY',f'{loads[i][0]:.2f} mm   /   {loads[i][2]:.0f} g   /   {h:.2f} mm GRID' if i==39 else f'40 mm   /   200 g   /   {h:.2f} mm GRID')
  for m,k in enumerate([left,right]):
   x=360+m*720;c=cyan if m else blue
   im.paste(rear(k,x,503,1.39).crop((720*m,100,720*m+720,740)),(720*m,100))
-  t,ml,*_=spray(im,k,j,x,503,1.39,h=h)
+  t,ml,*_=spray(im,k,j,x,503,1.39,h=h,i=i)
   if inclusive:
-   times,curve=contact_curve(k,h)
+   times,curve=contact_curve(k,h,i)
    ml=curve[np.searchsorted(times,t+1e-10,side='right')-1]
    arc(im,x,503-185*1.39*math.cos(.2),40*1.39,80*1.39*math.sin(.2),cyan,2)
   label(im,x-302,148,labels[k],40,white,2)
@@ -119,10 +123,10 @@ def poster():
  label(im,80,578,'Engineering the worst',47,white);label(im,80,634,'toilet in the world.',47,white)
  label(im,80,764,'COMPUTATIONAL FLUID DYNAMICS     /     INVERSE DESIGN',21,muted,3)
  return im
-def explode():
- im=page('ASSEMBLY STUDY','R1   /   CONCEPT')
- shell(im,'explode',460,450,1.29)
- for x,y,a,b,t in [(625,227,'01','Upper bowl','Turn the wall through the waterline.'),(513,394,'02','Retaining rings','Illustrative supports for the insert.'),(498,455,'03','Segmented iris','The modeled gap narrows around the body.'),(510,615,'04','Lower chamber','A wider chamber feeds a straight outlet.')]:
+def explode(k='R1'):
+ im=page('ASSEMBLY STUDY',k+'   /   CONCEPT')
+ shell(im,'explode' if k=='R1' else k+'-explode',460,450,1.29)
+ for x,y,a,b,t in [(625,227,'01','Upper bowl','Guides the drop into the opening.'),(513,394,'02','Retaining rings','Illustrative supports for the insert.'),(498,455,'03','Segmented iris','A narrow gap forces water upward.'),(510,615,'04','Lower chamber','A wider chamber feeds a straight outlet.')]:
   Y={227:181,394:319,455:461,615:600}[y]
   rule(im,[(x,y),(747,y),(792,Y),(835,Y)],'#82afbd',2);ImageDraw.Draw(im).ellipse((x-5,y-5,x+5,y+5),cyan)
   label(im,852,Y,a,23,cyan,3);label(im,908,Y,b,33,white)

@@ -54,8 +54,8 @@ profiles=json.loads((base/'profiles.json').read_text())
 def render(key):
  for o in list(sc.objects):
   if o.type=='MESH':B.data.objects.remove(o,do_unlink=True)
- exp=key=='explode';k='R1' if exp else key
- R=profiles[k];iris=k in ['R1','R3','F'];ang=pi*1.44 if exp else pi
+ exp=key in ('explode','H16-explode');k={'explode':'R1','H16-explode':'H16'}.get(key,key)
+ R=profiles[k];iris=k in ['H16','R1','R3','F'];ang=pi*1.44 if exp else pi
  for lo,hi,shift in ([(-120,-18,-70),(18,140,70)] if exp else [(-120,140,0)]):
   p=[(49.8 if iris and abs(i)<18 else R[i+120],i) for i in range(lo,hi+1)]
   n=len(p);revolve(p+[(r+11,h)for r,h in p[::-1]],[2]*(n-1)+[1]+[0]*(n-1)+[1],end=ang,shift=shift)
@@ -74,4 +74,4 @@ def render(key):
  direction=mathutils.Vector((sin(yaw)*cos(pitch),-cos(yaw)*cos(pitch),sin(pitch)))
  cam.location=direction*1120+mathutils.Vector((0,0,10));cam.rotation_euler=(-direction).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=550 if exp else 460
  sc.render.filepath=str(base/'stills'/(key+'.png'));B.ops.render.render(write_still=True)
-for k in ['R1','Classic','explode','F','R3','G3','W30','C2','P2','Z65','Funnel','Custom','Wide']:render(k)
+for k in sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['H16','H16-explode','R1','Classic','explode','F','R3','G3','W30','C2','P2','Z65','Funnel','Custom','Wide']:render(k)

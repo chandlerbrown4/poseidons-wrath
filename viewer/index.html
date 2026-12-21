@@ -5,8 +5,8 @@
 <body>
 <header><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#65f3d3" stroke-width="2.4"><path d="M3 2v6q0 8 14 8t14-8V2M17 27V2m-5 5 5-5 5 5M1 6l2-4 4 3M27 5l4-3 2 4"/></svg> POSEIDON’S WRATH</b>
 <span class="meta">GEN 16</span>
-<select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option></select>
-<button id="split">Compare</button><button id="toggle">Controls</button><button id="record" title="Compare the biggest drop in two bowls">Big drop</button><button id="tour">Take a tour</button><button id="share">Share</button><button id="full" aria-label="Full screen">⛶</button><button id="info">Results</button></header>
+<select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option><option selected>39.82 mm · 222 g · Peak</option></select>
+<button id="split">Compare</button><button id="toggle">Controls</button><button id="record" title="Compare the record splash in two bowls">Record</button><button id="tour">Take a tour</button><button id="share">Share</button><button id="full" aria-label="Full screen">⛶</button><button id="info">Results</button></header>
 <div id="status" role="status">Loading replay…</div><main id="stage">
 <aside id="tools">
 <div class="label">How it works <button id="dismiss" aria-label="Close controls">×</button></div>
@@ -28,16 +28,21 @@
 <section id="left"><canvas id="view0"></canvas><div class="panel"><select id="k0" aria-label="Left design"></select><div class="count">Water on target</div><div class="meter"><strong id="dose0"></strong> mL<span id="tsp0"></span></div><small id="detail0"></small><small id="live0"></small></div></section>
 <section><canvas id="view1"></canvas><div class="panel"><select id="k1" aria-label="Right design"></select><div class="count">Water on target</div><div class="meter"><strong id="dose1"></strong> mL<span id="tsp1"></span></div><small id="detail1"></small><small id="live1"></small></div></section>
 <div id="scope"></div><div id="caption" hidden aria-live="polite"></div></main>
-<footer><div class="row"><button id="play">▶ Play</button><button id="reset" aria-label="Restart">↺</button><input aria-label="Time" id="time" type="range" min="0" max="216" value="102" step=".1"><output id="clock"></output><select id="rate" aria-label="Speed"><option value="0.015">0.015×</option><option selected value="0.04">0.04×</option><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="custom" id="custom" hidden>Custom</option></select></div>
+<footer><div class="row"><button id="play">▶ Play</button><button id="reset" aria-label="Restart">↺</button><input aria-label="Time" id="time" type="range" min="0" max="216" value="114" step=".1"><output id="clock"></output><select id="rate" aria-label="Speed"><option value="0.015">0.015×</option><option selected value="0.04">0.04×</option><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="custom" id="custom" hidden>Custom</option></select></div>
 <div class="row"><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Opening</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option></select><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><button id="target">Hide target</button><span class="meta">Drag to rotate · Pinch or scroll to zoom</span><span class="key">0 <i></i> 3+ m/s</span></div></footer>
 <dialog id="methods"><button id="close">Close ×</button><h2>How wet would you get?</h2>
 <p>We gave each bowl the same drop. The counter adds up the water that reaches the wireframe butt in the first 0.216 seconds. A teaspoon holds about 5 mL.</p>
+<section id="recordMap" hidden>
+<img src="h16-landing.webp" alt="H16 record splash. 28.35 mL hit the cheeks and 25.61 mL landed between them.">
+<p>The map shows the 222 g drop in H16 from below. Warmer colors mean more water. The rings come from modeling a perfectly centered drop.</p></section>
 <h3 id="sample"></h3>
 <table><thead><tr><th>Bowl</th><th>Cheeks only</th><th>With cleft</th></tr></thead><tbody id="scores"></tbody></table>
 <p>The mint oval fills the gap between the cheeks. We count each drop of water once. Water that hits the seat first scores zero.</p>
 <h3>Which bowl won?</h3>
+<p>H16 sent <b>53.96 mL</b> back up on the 222 g drop. That’s almost 11 teaspoons. Choose <b>Record</b> to replay the comparison.</p>
 <p>Across 54 simulated drops, H16 averaged <b>16.34 mL</b> and hit the target 53 times. Only 46 poops got through in time. C0 averaged <b>14.28 mL</b> and hit 40 times. It let 53 capsules through within 0.6 seconds. Its last one took 0.6065 seconds.</p>
-<p>We wanted 39.2 mL on average and every capsule through on time. No bowl did both.</p>
+<p>Seven H16 drops beat 39.2 mL. All seven got through on time.</p>
+<img loading="lazy" src="h16-sizes.png" alt="All 54 H16 tests by poop width. Only drops at least 35 mm wide beat 39.2 mL.">
 <details><summary>How to read the replay</summary>
 <p>Blue dots move slowly. Orange dots move fastest. The green opening works like the aperture in a camera. Water pressure pushes it wider as the poop passes. The counter stops at 216 milliseconds even if you keep watching the exit.</p>
 <p>Each replay comes from a simulation. We dropped a rigid capsule straight down the middle and assumed the bowl knew its width. A real toilet has a curved drain, toilet paper and plenty of ways for a drop to go sideways.</p>

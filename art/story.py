@@ -79,12 +79,11 @@ def search():
   label(im,1381,y,f"{a['score']:.2f}",22,c,3,'rm')
  label(im,60,753,'180 runs    /    Orange marks missed exits. Mint bars mark the three finalists.',24,muted,3)
  return im
-def iris(j, inclusive=False):
- k='R1';i=4;h=1
- im=page('IRIS TELEMETRY','R1   /   40 mm   /   1 mm GRID')
+def iris(j, inclusive=False,k='R1',i=4,h=1):
+ im=page('IRIS TELEMETRY',f'{k}   /   {loads[i][0]:g} mm   /   {h:g} mm GRID')
  (t,tip,o,ml,fire,v),pts=samples(k,i,h)[j]
  if inclusive:
-  times,curve=contact_curve(k,h)
+  times,curve=contact_curve(k,h,i)
   ml=curve[np.searchsorted(times,t+1e-10,side='right')-1]
  d=ImageDraw.Draw(im);x=427;y=437;s=4.5
  w,params=shape(k,i);w=w.copy();mask=abs(z)<18
@@ -106,11 +105,12 @@ def iris(j, inclusive=False):
   p[yy.astype(int),xx.astype(int)]=np.stack([np.interp(sp[sel],[0,130,300],c)for c in [[15,57,152],[87,172,248],[196,250,255]]],1)
  p=cv2.dilate(p,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
  im=Image.fromarray(np.maximum(np.asarray(im),p));d=ImageDraw.Draw(im)
- low=tip*1000;top=low+168
+ diam,length=loads[i][:2];radius=diam/2
+ low=tip*1000;top=low+length
  for j0 in range(-60,61):
-  rad=math.sqrt(max(0,400-max(0,low+20-j0,j0-top+20)**2))
+  rad=math.sqrt(max(0,radius**2-max(0,low+radius-j0,j0-top+radius)**2))
   if rad:d.line([xy(-rad,j0),xy(rad,j0)],orange,5)
- label(im,874,202,'R1    /    SECTION',25,muted,3)
+ label(im,874,202,k+'    /    SECTION',25,muted,3)
  label(im,871,279,'Released' if fire>=0 else 'Latched',55,cyan,2)
  for n,(tag,val)in enumerate([('OPENING' if inclusive else 'BORE',f'{w[120]*2:.1f} mm'),('TIP DEPTH',f'{-low:.0f} mm'),('ON TARGET' if inclusive else 'DELIVERED',f'{ml:.2f} mL')]):
   yy=401+n*95
