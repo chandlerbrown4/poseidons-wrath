@@ -6,7 +6,7 @@
 <header>
   <div class="brand box"><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#d6ff42" stroke-width="2.4"><path d="M3 2v6q0 8 14 8t14-8V2M17 27V2m-5 5 5-5 5 5M1 6l2-4 4 3M27 5l4-3 2 4"/></svg> POSEIDON’S WRATH</b></div>
   <div class="segments box" id="views"><button id="single">Single</button><button id="split">Compare</button></div>
-  <div class="box drop"><select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option><option selected>39.82 mm · 222 g · Peak</option></select></div>
+  <div class="box drop"><select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option><option selected>39.82 mm · 222 g · Large · Peak</option></select></div>
   <span class="hint">Drag to orbit</span>
   <nav aria-label="Camera" class="segments box" id="angles"><button>Three-quarter</button><button>Front</button><button>Side</button><button>Top</button></nav>
 </header>
@@ -28,7 +28,7 @@
   <aside id="tools">
     <div class="bar"><span class="label">Bowl</span></div>
     <div class="segments" id="walls"><button>Cutaway</button><button>Glass</button><button>Solid</button></div>
-    <div hidden><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Opening</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option></select></div>
+    <div hidden><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Opening</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option><option>Rider</option></select></div>
     <p class="label">Flow colors</p>
     <div class="segments" id="maps"><button id="turbo">Spectrum</button><button id="frost">F1</button></div>
     <label>Particle density <output id="percent"></output><input type="range" min="5" max="100" value="76" id="density"></label>
@@ -37,12 +37,12 @@
     <button class="switch" id="target" role="switch" aria-checked="true">Show target</button>
     <select id="score" aria-label="Scoring surface"><option>Cheeks + cleft</option><option>Cheeks only</option></select>
     <button id="follow">Follow to exit</button>
-    <details><summary>About this drop</summary><p>The silver capsule is the poop. The two curved surfaces are the cheeks.</p><p id="spec"></p><p id="design"></p><p id="note"></p></details>
+    <details><summary>About this drop</summary><p>Rider uses adult proportions. The suit is illustrative. The two curved surfaces match the scoring model. The silver capsule shows the simulated poop at the same scale as the bowl.</p><p id="spec"></p><p id="design"></p><p id="note"></p></details>
   </aside>
 </div>
 <footer>
   <div class="box key"><div class="label">Water speed</div><i></i><div class="bar"><span>0</span><span>1.5</span><span>3+ m/s</span></div></div>
-  <nav aria-label="Focus on a part" class="segments box" id="zones"><button>Full bowl</button><button>Rim</button><button>Opening</button><button>Chamber</button><button>Outlet</button><button>Spray</button></nav>
+  <nav aria-label="Focus on a part" class="segments box" id="zones"><button>Full bowl</button><button>Rim</button><button>Opening</button><button>Chamber</button><button>Outlet</button><button>Spray</button><button id="rider" title="Watch the spray reach the seated rider">Rider</button></nav>
   <div class="box actions">
     <button id="record" title="Replay the record drop">Record</button><button id="tour">Take a tour</button><button id="info">Results</button>
     <button id="share">Share</button><button id="figures">Figures</button><button id="full" aria-label="Full screen" title="Full screen">⛶</button>

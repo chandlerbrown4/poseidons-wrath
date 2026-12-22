@@ -4,11 +4,29 @@ const THREE=require('./three.min.js')
 const page=fs.readFileSync(process.argv[2]||'Replay.html','utf8')
 const nodes=Object.fromEntries([...page.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{children:[],setAttribute(k,v){this[k]=String(v)},selectedIndex:0,value:'0',clientHeight:500,clientWidth:600,add(){}}]))
 const ctx={createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),fillRect(){}}
-let count=0
+let count=0,checkedRider=false
 THREE.WebGLRenderer=class{
  setSize(){}setPixelRatio(){}
  render(scene,camera){
   count++;scene.updateMatrixWorld()
+  if(nodes.home.selectedIndex===9 && !checkedRider){
+   const surfaces=[]
+   scene.traverseVisible(o=>{
+    if(o.geometry?.type==='SphereGeometry'&&o.geometry.parameters.thetaStart===Math.PI/2&&o.isMesh)surfaces.push(o)
+   })
+   for(const sign of [-1,1]){
+    const pair=surfaces.filter(o=>o.matrixWorld.elements[12]===sign*82.5)
+    assert.equal(pair.length,2)
+    assert.equal(pair[0].geometry,pair[1].geometry)
+    assert(pair[0].matrixWorld.equals(pair[1].matrixWorld))
+    const b=new THREE.Box3().setFromObject(pair[0])
+    assert.equal(b.min.y,160)
+    assert.equal(b.max.y,205)
+    assert.equal(b.max.x-b.min.x,115)
+    assert.equal(b.max.z-b.min.z,200)
+   }
+   checkedRider=true
+  }
   assert(camera.projectionMatrix.elements.every(Number.isFinite))
   scene.traverse(o=>{
    if(o.isPoints){
@@ -81,7 +99,22 @@ function checkLoop(){
  assert.equal(nodes.play['aria-label'],'Play')
  assert.equal(nextFrame,null)
 }
-if(latest)checkLoop()
+if(latest){
+ nodes.home.selectedIndex=9
+ nodes.home.onchange()
+ for(const t of [0,75,114,216]){
+  nodes.time.value=String(t);nodes.time.oninput()
+  const row=data.H16[14].frames.findLast(f=>f[0]*1000<=t+1e-7)||data.H16[14].frames[0]
+  assert.equal(nodes.dose1.textContent,row[7].toFixed(2))
+ }
+ env.location.hash='#'+vm.runInNewContext('state()',env)
+ env.onhashchange()
+ assert.equal(nodes.home.selectedIndex,9)
+ assert(checkedRider)
+ nodes.home.selectedIndex=0
+ nodes.home.onchange()
+ checkLoop()
+}
 nodes.follow.onclick()
 assert(nodes.time.max>216)
 if(latest)checkLoop()

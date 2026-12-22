@@ -21,6 +21,8 @@ $('info').onclick=()=>{
 $('close').onclick=()=>$('methods').close()
 let scheme=0
 const palettes=[[0x4148de,0x2b8af9,0x14cefa,0x49f4c5,0xffd352,0xff7027,0xff3531],[0x3d52e6,0x3c9fff,0x68e4ff,0xf1f6fa,0xffc985,0xff7c36,0xff3c32]]
+// RIDER_MODULE
+const riding=()=>$('home').selectedIndex===9
 function panel(id){
  const canvas=$('view'+id),choice=$('k'+id)
  for(const k in runs)choice.add(new Option(runs[k][0].name,k))
@@ -69,6 +71,10 @@ gradient.addColorStop(0,'#000e');gradient.addColorStop(.27,'#000b');gradient.add
 ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256)
 const shadow=mesh(new T.PlaneGeometry(420,420),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(shade),depthWrite:false}))
 shadow.rotation.x=-pi/2;shadow.position.y=-131.25
+const platform=new T.Group(),rider=new T.Group()
+scene.add(platform,rider)
+for(const o of [...scene.children])if(o!==platform&&o!==rider&&!o.isLight)platform.add(o)
+let pose
 const silver=new T.MeshStandardMaterial({color:0xc2c4c8,metalness:.83,roughness:.245,side:T.DoubleSide})
 const inner=new T.MeshStandardMaterial({color:0x605f68,metalness:.75,roughness:.29,side:T.DoubleSide})
 const glass=new T.MeshStandardMaterial({color:0xccddff,metalness:.6,roughness:.23,transparent:true,opacity:.20,depthWrite:false,side:T.DoubleSide})
@@ -128,16 +134,17 @@ function build(){
   loop.rotation.order='YXZ';loop.rotation.x=pi/2;loop.rotation.y=pi/2-begin-arc;loop.position.y=i-120
  }
 }
-const receiver=new T.Group();scene.add(receiver)
+const receiver=new T.Group(),cheeks=[];scene.add(receiver)
 const patch=mesh(new T.CircleGeometry(40,64),new T.MeshBasicMaterial({color:0xd6ff42,transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false}),receiver)
 patch.scale.y=2;patch.rotation.x=-pi/2;patch.position.y=195
 const outline=ring(receiver,40,195,0xd6ff42,.78,.46);outline.scale.y=2
 for(const sign of [-1,1]){
  const group=new T.Group();receiver.add(group)
  group.position.set(sign*82.5,205,0);group.scale.set(57.5,45,100)
- mesh(new T.SphereGeometry(1,64,24,0,tau,pi/2,pi/2),new T.MeshPhongMaterial({color:0xbbcde5,opacity:.12,transparent:true,side:T.DoubleSide,depthWrite:false}),group)
+ const surface=mesh(new T.SphereGeometry(1,64,24,0,tau,pi/2,pi/2),new T.MeshPhongMaterial({color:0xbbcde5,opacity:.12,transparent:true,side:T.DoubleSide,depthWrite:false}),group)
  const wire=new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(1,24,7,0,tau,pi/2,pi/2)),new T.LineBasicMaterial({color:0xe6ecff,transparent:true,opacity:.17,depthWrite:false}))
  group.add(wire)
+ cheeks.push({group,surface})
 }
 for(const y of [140,155])ring(receiver,160,y,0xc8dbff,.31,.5)
 const segments=40,columns=40,body=new T.BufferGeometry(),indices=[]
@@ -163,6 +170,11 @@ function update(){
  const d=current(),q=d
  const row=d.frames.findLast(r=>r[0]*1000<=clock+1e-7)||d.frames[0]
  const [t,z,open,dose,fired,vz,buf]=row
+ if(rider.visible){
+  pose??=makeRider(T,rider,shadow.material.map,cheeks)
+  const first=d.frames.find(f=>f[whole?7:3]>0)
+  pose(first?clock-first[0]*1000:0,whole?row[7]:dose,mode)
+ }
  moveIris(open*1000)
  for(let j=0;j<=segments;j++){
    const s=-.5*Math.cos(j*pi/segments),b=1-4*s*s
@@ -213,12 +225,12 @@ canvas.onpointermove=e=>{
  if(!old)return
  const d=fingers.size===2?distance():0
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- if(d)zoom=Math.max(.65,Math.min(4,zoom*distance()/d))
- else{yaw-=(e.clientX-old.x)*.008;pitch=Math.max(-.1,Math.min(1.55,pitch+(e.clientY-old.y)*.008))}
+ if(d)zoom=Math.max(.65,Math.min(riding()?1:4,zoom*distance()/d))
+ else{yaw-=(e.clientX-old.x)*.008;pitch=Math.max(riding()?-.2:-.1,Math.min(1.55,pitch+(e.clientY-old.y)*.008))}
  draw()
 }
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>fingers.delete(e.pointerId)
-canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.65,Math.min(4,zoom*Math.exp(-e.deltaY*.002)));draw()}
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.65,Math.min(riding()?1:4,zoom*Math.exp(-e.deltaY*.002)));draw()}
 return ()=>{
  const next=choice.value+'-'+$('load').value+'-'+mode
  if(prev!==next){build();prev=next}
@@ -227,11 +239,20 @@ return ()=>{
  if(width!==w||height!==h){width=w;height=h;renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,h,false)}
  camera.aspect=w/h;camera.updateProjectionMatrix()
  const narrow=window.innerWidth<=640 && window.innerHeight>520
- const span=Math.max(split?500:525,(narrow&&!split?438:!split&&window.innerWidth>=981?712:504)*h/w)
- const dist=span/(2*Math.tan(camera.fov*pi/360)*zoom)
- camera.position.set(dist*Math.cos(pitch)*Math.sin(yaw),center+dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw))
+ rider.visible=riding()
+ platform.position.y=rider.visible?-137:0
+ scene.fog.density=rider.visible?.000095:.00049
+ cloud.material.size=rider.visible?4.6:4
+ cloud.renderOrder=rider.visible?4:0
+ // Keep the pedestal and seat inside Rider even at maximum zoom.
+ const fit=narrow||split?700:Math.max(720,655*h/Math.max(240,h-175))
+ const span=rider.visible?Math.max(fit,465*h/w):Math.max(split?500:525,(narrow&&!split?438:!split&&window.innerWidth>=981?712:504)*h/w)
+ const dist=span/(2*Math.tan(camera.fov*pi/360)*(rider.visible?Math.min(zoom,1):zoom))
+ // Keep the low Rider camera above the floor when zooming out.
+ const angle=rider.visible?Math.max(pitch,Math.asin(Math.max(-1,(-245-center)/dist))):pitch
+ camera.position.set(dist*Math.cos(angle)*Math.sin(yaw),center+dist*Math.sin(angle),dist*Math.cos(angle)*Math.cos(yaw))
  camera.lookAt(0,center,0)
- camera.setViewOffset(w,h,0,-h*(w<500&&!split?.025:.018),w,h)
+ camera.setViewOffset(w,h,0,rider.visible?0:-h*(w<500&&!split?.025:.018),w,h)
  receiver.visible=show
  update();renderer.render(scene,camera)
 }
@@ -240,7 +261,7 @@ let center=40
 const hosted=typeof manifest!=='undefined'
 const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().filter(Boolean).flatMap(d=>d.frames.map(f=>Math.ceil(f[6].length/8)*10)))
 const sides=[panel(0),panel(1)]
-const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105]]
+const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105],[.12,-.13,1,-32]]
 const stages=[
  [runs.Classic?'Classic':'R1','H16',recordIndex,0,'1 / 4   The silver capsule stands in for poop. Watch the water rise.'],
  ['N2d','H16',12,3,'2 / 4   Same small poop. The tighter opening sends more water up.'],
@@ -295,7 +316,7 @@ function tick(now){
 function stopTour(){
  clearTimeout(timer);stage=-1;$('tour').textContent='Take a tour';$('caption').hidden=true
 }
-const groups={angles:[0,1,5,4],zones:[0,6,2,7,8,3],walls:[0,2,1]}
+const groups={angles:[0,1,5,4],zones:[0,6,2,7,8,3,9],walls:[0,2,1]}
 function syncButtons(){
  const position=$('home').selectedIndex
  for(const [group,items] of Object.entries(groups)){

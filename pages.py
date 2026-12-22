@@ -7,7 +7,7 @@ site=Path('site')
 tracks=site/'tracks'
 tracks.mkdir(exist_ok=True,parents=True)
 viewer=Path('viewer')
-js=(viewer/'scene.js').read_text()
+js=(viewer/'scene.js').read_text().replace('// RIDER_MODULE',(viewer/'rider.js').read_text())
 template=(viewer/'index.html').read_text().replace('%%STYLE%%',(viewer/'style.css').read_text()).replace('%%JS%%',js)
 runs=read('Replay.html')
 for tests in runs.values():
