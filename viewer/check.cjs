@@ -2,7 +2,7 @@
 const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict')
 const THREE=require('./three.min.js')
 const page=fs.readFileSync(process.argv[2]||'Replay.html','utf8')
-const nodes=Object.fromEntries([...page.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{children:[],selectedIndex:0,value:'0',clientHeight:500,clientWidth:600,add(){}}]))
+const nodes=Object.fromEntries([...page.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{children:[],setAttribute(k,v){this[k]=String(v)},selectedIndex:0,value:'0',clientHeight:500,clientWidth:600,add(){}}]))
 const ctx={createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),fillRect(){}}
 let count=0
 THREE.WebGLRenderer=class{
@@ -18,7 +18,7 @@ THREE.WebGLRenderer=class{
   })
  }
 }
-const env={location:{hash:''},clearTimeout,setTimeout,THREE,atob,performance,Option:class{},devicePixelRatio:1,document:{getElementById:id=>nodes[id],createElement:()=>({getContext:()=>ctx})}}
+const env={location:{hash:''},clearTimeout,setTimeout,THREE,atob,performance,Option:class{},devicePixelRatio:1,document:{documentElement:{style:{setProperty(){}}},getElementById:id=>nodes[id],createElement:()=>({getContext:()=>ctx})}}
 env.window=env
 const online=page.includes('const manifest=')
 const scripts=page.split('<script>').slice(online?1:2).map(s=>s.split('</script>')[0])
@@ -77,7 +77,14 @@ env.location.hash=data.H16?'#N2d,R1,0,2,0,216':'#Classic,R1,0,2,0,216';env.onhas
 assert.equal(nodes.dose1.textContent,'33.54')
 nodes.score.selectedIndex=0;nodes.score.onchange()
 assert.equal(nodes.dose1.textContent,'52.85')
-nodes.split.onclick()
+if(latest){
+ nodes.single.onclick()
+ assert.equal(nodes.single['aria-pressed'],'true')
+ nodes.frost.onclick()
+ assert.equal(nodes.frost['aria-pressed'],'true')
+ nodes.target.onclick()
+ assert.equal(nodes.target['aria-checked'],'false')
+}else nodes.split.onclick()
 env.location.hash='#'+vm.runInNewContext('state()',env)
 env.onhashchange()
 assert.equal(nodes.left.hidden,true)

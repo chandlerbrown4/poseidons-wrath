@@ -14,6 +14,8 @@ $('info').onclick=()=>{
  $('methods').showModal()
 }
 $('close').onclick=()=>$('methods').close()
+let scheme=0
+const palettes=[[0x4148de,0x2b8af9,0x14cefa,0x49f4c5,0xffd352,0xff7027,0xff3531],[0x3d52e6,0x3c9fff,0x68e4ff,0xf1f6fa,0xffc985,0xff7c36,0xff3c32]]
 function panel(id){
  const canvas=$('view'+id),choice=$('k'+id)
  for(const k in runs)choice.add(new Option(runs[k][0].name,k))
@@ -41,9 +43,9 @@ scene.add(new T.HemisphereLight(0xeef5ff,0x48516a,1.08))
 for(const [pos,power,color] of [[[4,6,4],2,0xf6f7ff],[[-5,2,3],1.2,0xb4ceff],[[-2,4,-5],2.7,0xfffaff]]){
  const l=new T.DirectionalLight(color,power);l.position.set(...pos);scene.add(l)
 }
-const floor=mesh(new T.PlaneGeometry(24000,24000),new T.MeshBasicMaterial({color:0x151f30}))
+const floor=mesh(new T.PlaneGeometry(24000,24000),new T.MeshBasicMaterial({color:0x151619}))
 floor.rotation.x=-pi/2;floor.position.y=-132
-scene.fog=new T.FogExp2(0x2d3d54,.00049)
+scene.fog=new T.FogExp2(0x34353a,.00049)
 const grid=new T.GridHelper(4000,80,0x7d828d,0x7d828d)
 grid.material.transparent=true;grid.material.opacity=.15;grid.position.y=-131.85;scene.add(grid)
 function ring(parent,r,y,color,opacity=1,w=.38){
@@ -62,13 +64,13 @@ gradient.addColorStop(0,'#000e');gradient.addColorStop(.27,'#000b');gradient.add
 ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256)
 const shadow=mesh(new T.PlaneGeometry(420,420),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(shade),depthWrite:false}))
 shadow.rotation.x=-pi/2;shadow.position.y=-131.25
-const silver=new T.MeshStandardMaterial({color:0xbec7d6,metalness:.83,roughness:.245,side:T.DoubleSide})
-const inner=new T.MeshStandardMaterial({color:0x586679,metalness:.75,roughness:.29,side:T.DoubleSide})
+const silver=new T.MeshStandardMaterial({color:0xc2c4c8,metalness:.83,roughness:.245,side:T.DoubleSide})
+const inner=new T.MeshStandardMaterial({color:0x605f68,metalness:.75,roughness:.29,side:T.DoubleSide})
 const glass=new T.MeshStandardMaterial({color:0xccddff,metalness:.6,roughness:.23,transparent:true,opacity:.20,depthWrite:false,side:T.DoubleSide})
 const edge=new T.MeshStandardMaterial({color:0xf5f7ff,metalness:.52,roughness:.24,side:T.DoubleSide})
 const shell=new T.Group();scene.add(shell)
 let leaves=[]
-const enamel=[0x239eaa,0x56c9c1].map(color=>new T.MeshStandardMaterial({color,metalness:.53,roughness:.26,side:T.DoubleSide}))
+const enamel=[0x9bbc25,0xd6ff42].map(color=>new T.MeshStandardMaterial({color,metalness:.53,roughness:.26,side:T.DoubleSide}))
 function moveIris(open){
  for(const {g,vertices} of leaves){
   const p=g.attributes.position
@@ -122,9 +124,9 @@ function build(){
  }
 }
 const receiver=new T.Group();scene.add(receiver)
-const patch=mesh(new T.CircleGeometry(40,64),new T.MeshBasicMaterial({color:0x44ffd2,transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false}),receiver)
+const patch=mesh(new T.CircleGeometry(40,64),new T.MeshBasicMaterial({color:0xd6ff42,transparent:true,opacity:.21,side:T.DoubleSide,depthWrite:false}),receiver)
 patch.scale.y=2;patch.rotation.x=-pi/2;patch.position.y=195
-const outline=ring(receiver,40,195,0x69ffdf,.78,.46);outline.scale.y=2
+const outline=ring(receiver,40,195,0xd6ff42,.78,.46);outline.scale.y=2
 for(const sign of [-1,1]){
  const group=new T.Group();receiver.add(group)
  group.position.set(sign*82.5,205,0);group.scale.set(57.5,45,100)
@@ -140,17 +142,18 @@ for(let j=0;j<segments;j++)for(let i=0;i<columns;i++){
  indices.push(a,b,b+columns,a,b+columns,a+columns)
 }
 body.setAttribute('position',bp);body.setIndex(indices)
-const capsule=mesh(body,new T.MeshStandardMaterial({color:0xf8a155,metalness:.32,roughness:.36,side:T.DoubleSide}))
+const capsule=mesh(body,new T.MeshStandardMaterial({color:0xc2becf,metalness:.32,roughness:.36,side:T.DoubleSide}))
 capsule.frustumCulled=false
 const max=capacity*(1+8/10)
 const geo=new T.BufferGeometry()
 for(const key of ['position','color'])geo.setAttribute(key,new T.BufferAttribute(new Float32Array(max*3),3))
 const cloud=new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:4.0,transparent:true,depthWrite:false,opacity:.84}))
 scene.add(cloud);cloud.frustumCulled=false
-const lut=Array.from({length:256},(_,k)=>{
- const a=k/85,j=Math.min(2,Math.floor(a)),c=[0x4a82ff,0x8cc5ff,0xe3edf5,0xff9430]
+const luts=palettes.map(scale=>Array.from({length:256},(_,k)=>{
+ const a=k*6/255,j=Math.min(5,Math.floor(a)),c=scale
  return new T.Color(c[j]).lerp(new T.Color(c[j+1]),a-j)
-})
+}))
+
 function update(){
  const d=current(),q=d
  const row=d.frames.findLast(r=>r[0]*1000<=clock+1e-7)||d.frames[0]
@@ -172,7 +175,7 @@ function update(){
  for(let i=0;i<bytes.length;i+=6){
    const a=bytes.charCodeAt(i+4)+256*bytes.charCodeAt(i+5)
    if((a*137%65536)*100>density*65536)continue
-   const color=lut[bytes.charCodeAt(i+3)],r=bytes.charCodeAt(i),y=bytes.charCodeAt(i+1)+256*bytes.charCodeAt(i+2)-120
+   const color=luts[scheme][bytes.charCodeAt(i+3)],r=bytes.charCodeAt(i),y=bytes.charCodeAt(i+1)+256*bytes.charCodeAt(i+2)-120
    if(age && y<0)continue
    const fade=age?.48*(1-age/(trail+1)):1
    for(let b=0;b<(age?1:10);b++){
@@ -218,11 +221,12 @@ return ()=>{
  if(!w||!h)return
  if(width!==w||height!==h){width=w;height=h;renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(w,h,false)}
  camera.aspect=w/h;camera.updateProjectionMatrix()
- const span=Math.max(470,(w<510&&!split?438:504)*h/w)
+ const narrow=window.innerWidth<=640 && window.innerHeight>520
+ const span=Math.max(split?500:525,(narrow&&!split?438:!split&&window.innerWidth>=981?712:504)*h/w)
  const dist=span/(2*Math.tan(camera.fov*pi/360)*zoom)
  camera.position.set(dist*Math.cos(pitch)*Math.sin(yaw),center+dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw))
  camera.lookAt(0,center,0)
- camera.setViewOffset(w,h,-w*.025,-h*(w<500&&!split?.04:.06),w,h)
+ camera.setViewOffset(w,h,0,-h*(w<500&&!split?.025:.018),w,h)
  receiver.visible=show
  update();renderer.render(scene,camera)
 }
@@ -233,9 +237,9 @@ const capacity=hosted?manifest.capacity:Math.max(...Object.values(runs).flat().f
 const sides=[panel(0),panel(1)]
 const cameras=[[.25,.2,1,40],[0,0,1.06,40],[.32,.16,2.8,0],[.03,.035,1.6,109],[0,1.568,.97,40],[pi/2,.12,1,40],[.33,.58,1.16,135],[.18,.01,2.25,-52],[0,0,2.6,-105]]
 const stages=[
- [runs.Classic?'Classic':'R1','H16',recordIndex,0,'1 / 4   The orange capsule stands in for poop. Watch the water rise.'],
+ [runs.Classic?'Classic':'R1','H16',recordIndex,0,'1 / 4   The silver capsule stands in for poop. Watch the water rise.'],
  ['N2d','H16',12,3,'2 / 4   Same small poop. The tighter opening sends more water up.'],
- ['R1','H16',3,2,'3 / 4   Watch the green opening widen to let the poop through.'],
+ ['R1','H16',3,2,'3 / 4   Watch the yellow opening widen to let the poop through.'],
  ['C0','H16',12,0,'4 / 4   C0 opens earlier. More room to pass can mean less splash.']
 ]
 const explanations={
@@ -267,7 +271,9 @@ function draw(){
 }
 function play(on){
  if(on&&busy)return
- playing=on;$('play').textContent=on?'Ⅱ Pause':'▶ Play'
+ playing=on
+ $('play').textContent=on?'Ⅱ':'▶'
+ $('play').setAttribute('aria-label',on?'Pause':'Play')
  if(raf)cancelAnimationFrame(raf)
  if(on){last=performance.now();if(clock>=end)clock=0;raf=requestAnimationFrame(tick)}
 }
@@ -283,22 +289,37 @@ function tick(now){
 function stopTour(){
  clearTimeout(timer);stage=-1;$('tour').textContent='Take a tour';$('caption').hidden=true
 }
+const groups={angles:[0,1,5,4],zones:[0,6,2,7,8,3],walls:[0,2,1]}
+function syncButtons(){
+ const position=$('home').selectedIndex
+ for(const [group,items] of Object.entries(groups)){
+  const active=group==='walls'?mode:group==='zones'&&groups.angles.includes(position)?0:position
+  Array.from($(group).children).forEach((b,i)=>b.setAttribute('aria-pressed',items[i]===active))
+ }
+ for(const [id,pressed] of Object.entries({single:!split,split,turbo:scheme===0,frost:scheme===1})){
+  $(id).setAttribute('aria-pressed',pressed)
+ }
+ $('target').setAttribute('aria-checked',show)
+ $('toggle').setAttribute('aria-expanded',!$('tools').hidden)
+ $('toggle').textContent=$('tools').hidden?'Controls +':'Controls −'
+}
 function camera(i){
  $('home').selectedIndex=i
  ;[yaw,pitch,zoom,center]=cameras[i]
+ syncButtons()
 }
 function controls(open){
  $('tools').hidden=!open
- $('toggle').textContent=open?'Hide controls':'Controls'
+ syncButtons()
  draw()
 }
 function layout(){
  $('left').hidden=!split
  $('stage').className=split?'split':''
- $('split').textContent=split?'Single bowl':'Compare'
+
  if(split)$('tools').hidden=true
  else if(window.innerWidth>=981)$('tools').hidden=false
- $('toggle').textContent=$('tools').hidden?'Controls':'Hide controls'
+ syncButtons()
 }
 function timing(){
  const d=selected(),last=d.frames.at(-1)[0]*1000
@@ -311,13 +332,14 @@ function timing(){
  $('follow').disabled=!canFollow
  $('follow').className=follow?'active':''
  $('follow').textContent=follow?'Stop at 216 ms':canFollow?'Follow to exit · '+Math.round(last)+' ms':split?'Switch to one bowl to see exit':'Replay ends at 216 ms'
- $('spec').textContent=d.D+' mm wide · '+d.L+' mm long · '+d.speed+' m/s at entry'
+ $('spec').textContent=d.D.toFixed(2)+' mm wide · '+d.L.toFixed(1)+' mm long · '+d.speed.toFixed(2)+' m/s at entry'
  $('design').textContent=explanations[$('k1').value]||'This bowl has fixed walls. Its shape comes from the original Poseidon’s Kiss study.'
 }
 function settings(){
+ syncButtons()
  $('scope').textContent=whole?'Cheeks + cleft':'Cheeks only'
  $('score').selectedIndex=whole?0:1
- $('note').textContent=whole?'The mint oval counts water that hits between the cheeks.':'Original score. Water can pass between the cheeks uncounted.'
+ $('note').textContent=whole?'The yellow oval counts water that hits between the cheeks.':'Original score. Water can pass between the cheeks uncounted.'
  $('density').value=density;$('percent').textContent=density+'%'
  $('trail').value=trail;$('length').textContent=trail?trail*3+' ms':'Off'
  $('pace').value=speed;$('speed').textContent=speed+'×'
@@ -326,21 +348,31 @@ function settings(){
  $('rate').value=[.015,.04,.1,.5].includes(speed)?String(speed):'custom'
 }
 $('toggle').onclick=()=>controls($('tools').hidden)
-$('dismiss').onclick=()=>controls(false)
-$('split').onclick=()=>{stopTour();split=!split;layout();refresh(false)}
+function changeView(compare){
+ stopTour()
+ split=compare
+ layout()
+ refresh(false)
+}
+$('single').onclick=()=>changeView(false)
+$('split').onclick=()=>changeView(true)
 $('follow').onclick=()=>{follow=!follow;timing();draw()}
 $('score').onchange=()=>{whole=!$('score').selectedIndex;settings();draw()}
 $('density').oninput=()=>{density=+$('density').value;settings();draw()}
 $('trail').oninput=()=>{trail=+$('trail').value;settings();draw()}
 $('pace').oninput=()=>{speed=+$('pace').value;settings()}
 $('rate').onchange=()=>{if($('rate').value!=='custom')speed=+$('rate').value;settings()}
-for(const [name,ids] of [['angles',[0,1,5,4]],['zones',[0,6,2,7,8,3]]]){
+for(const [name,ids] of Object.entries(groups)){
  Array.from($(name).children).forEach((button,j)=>button.onclick=()=>{
-  stopTour();camera(ids[j]);draw()
+  stopTour()
+  if(name==='walls'){
+   $('mode').selectedIndex=ids[j]
+   $('mode').onchange()
+  }else{camera(ids[j]);draw()}
  })
 }
 function state(){
- return [0,1].map(i=>$('k'+i).value).concat($('load').selectedIndex,$('home').selectedIndex,mode,Math.round(clock*10)/10,+show,...[yaw,pitch,zoom,center].map(a=>a.toFixed(3)),speed,+split,+whole,+follow,density,trail).join(',')
+ return [0,1].map(i=>$('k'+i).value).concat($('load').selectedIndex,$('home').selectedIndex,mode,Math.round(clock*10)/10,+show,...[yaw,pitch,zoom,center].map(a=>a.toFixed(3)),speed,+split,+whole,+follow,density,trail,scheme).join(',')
 }
 
 async function fetchRun(k,j){
@@ -372,7 +404,7 @@ async function refresh(auto){
 function select(a,b,j,c){
  split=true;follow=false;layout()
  $('k0').value=a;$('k1').value=b;$('load').selectedIndex=j;camera(c)
- mode=$('mode').selectedIndex=0;show=true;$('target').textContent='Hide target'
+ mode=$('mode').selectedIndex=0;show=true;syncButtons()
 }
 function guide(i){
  stage=i;$('tour').textContent='Stop';$('caption').hidden=false
@@ -386,11 +418,22 @@ $('time').oninput=()=>{stopTour();play(false);clock=+$('time').value;draw()}
 $('reset').onclick=()=>{stopTour();play(false);clock=0;draw()}
 $('load').onchange=changed
 $('home').onchange=()=>{stopTour();camera($('home').selectedIndex);draw()}
-$('target').onclick=()=>{show=!show;$('target').textContent=show?'Hide target':'Show target';draw()}
-$('mode').onchange=()=>{mode=$('mode').selectedIndex;draw()}
+$('target').onclick=()=>{show=!show;syncButtons();draw()}
+$('mode').onchange=()=>{mode=$('mode').selectedIndex;syncButtons();draw()}
 $('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{$('full').textContent='Unavailable'}
+}
+function styleMap(index,paint=true){
+ scheme=index
+ syncButtons()
+ document.documentElement.style.setProperty('--speed','linear-gradient(90deg,'+palettes[index].map(c=>'#'+c.toString(16).padStart(6,'0')).join(',')+')')
+ if(paint)draw()
+}
+$('turbo').onclick=()=>styleMap(0)
+$('frost').onclick=()=>styleMap(1)
+$('figures').onclick=()=>{
+ stopTour();play(false);$('gallery').showModal();$('gallery').scrollTop=0
 }
 $('share').onclick=async()=>{
  const url='https://chandlerbrown4.github.io/poseidons-wrath/#'+state()
@@ -402,16 +445,23 @@ function restore(){
  if(Object.hasOwn(runs,a[0])&&Object.hasOwn(runs,a[1])){
   stopTour();select(a[0],a[1],idx(a[2],runs.R1.length),idx(a[3],cameras.length))
   mode=$('mode').selectedIndex=idx(a[4],3);clock=+a[5]>=0&&+a[5]<=600?+a[5]:102
-  show=a[6]!=='0';$('target').textContent=show?'Hide target':'Show target'
+  show=a[6]!=='0'
   if(a.length>=11&&a.slice(7,11).every(v=>Number.isFinite(+v)&&Math.abs(+v)<1000)&&+a[9]>=.65&&+a[9]<=4)
    [yaw,pitch,zoom,center]=a.slice(7,11).map(Number)
   if(+a[11]>=.005&&+a[11]<=1)speed=+a[11]
   split=a[12]!=='0';whole=a[13]==='1';follow=a[14]==='1'
   if(+a[15]>=5&&+a[15]<=100)density=Math.round(+a[15])
   trail=idx(a[16],9)
+  styleMap(idx(a[17],2),false)
  }
  $('tools').hidden=split||window.innerWidth<981
  layout();settings();refresh(false)
 }
-window.onhashchange=restore;window.onresize=draw
+window.onhashchange=restore;window.onresize=()=>{
+ if(window.innerWidth<981&&wasWide)controls(false)
+ else if(window.innerWidth>=981&&!wasWide&&!split)controls(true)
+ wasWide=window.innerWidth>=981
+ draw()
+}
+let wasWide=window.innerWidth>=981
 restore()

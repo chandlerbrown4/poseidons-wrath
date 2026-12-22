@@ -20,5 +20,5 @@ for x, model, name, color in [(52,'H16','H16   /   Bigger splash',cyan),(754,'C0
         for i in range(54):
             u,v=x+10+i%27*23,y+49+i//27*24
             draw.ellipse((u-8,v-8,u+8,v+8),color if i<n else None,outline=color if i<n else muted,width=2)
-rule(im,(696,139,696,563),'#425167')
+rule(im,(696,139,696,563),'#41434b')
 im.save('figures/results.png')

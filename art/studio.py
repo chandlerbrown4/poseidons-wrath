@@ -15,11 +15,11 @@ def mat(name,c,m=.9,r=.24):
  n=a.node_tree.nodes.get('Principled BSDF')
  for k,v in [('Base Color',(*c,1)),('Roughness',r),('Metallic',m)]:n.inputs[k].default_value=v
  return a
-alloy=mat('Titanium',(.38,.45,.57))
+alloy=mat('Titanium',(.48,.49,.52))
 rim=mat('Edge',(.88,.91,.97),.77,.18)
-inner=mat('Liner',(.18,.235,.34),.84,.31)
-mint=mat('Iris',(.04,.76,.58),.58,.24)
-teal=mat('Teal',(.04,.33,.34),.68)
+inner=mat('Liner',(.21,.22,.25),.84,.31)
+mint=mat('Iris',(.77,1,.06),.58,.24)
+teal=mat('Teal',(.35,.46,.04),.68)
 black=mat('Seal',(.017,.029,.049),.24,.32)
 def light(x,y,z,w,h,e,c):
  B.ops.object.light_add(type='AREA',location=(x,y,z));a=B.context.object

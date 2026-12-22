@@ -1,35 +1,62 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="How wet can one poop get you? Watch a slow-motion splash, change the bowl and measure what lands.">
 <meta property="og:title" content="Poseidon’s Wrath · Engineering the worst toilet in the world"><meta property="og:image" content="https://chandlerbrown4.github.io/poseidons-wrath/social.jpg">
-<meta name="theme-color" content="#0b1019"><title>Poseidon’s Wrath / The splash test</title><style>%%STYLE%%</style></head>
+<meta name="theme-color" content="#101113"><title>Poseidon’s Wrath / The splash test</title><style>%%STYLE%%</style></head>
 <body>
-<header><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#65f3d3" stroke-width="2.4"><path d="M3 2v6q0 8 14 8t14-8V2M17 27V2m-5 5 5-5 5 5M1 6l2-4 4 3M27 5l4-3 2 4"/></svg> POSEIDON’S WRATH</b>
-<span class="meta">GEN 16</span>
-<select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option><option selected>39.82 mm · 222 g · Peak</option></select>
-<button id="split">Compare</button><button id="toggle">Controls</button><button id="record" title="Compare the record splash in two bowls">Record</button><button id="tour">Take a tour</button><button id="share">Share</button><button id="full" aria-label="Full screen">⛶</button><button id="info">Results</button></header>
-<div id="status" role="status">Loading replay…</div><main id="stage">
-<aside id="tools">
-<div class="label">How it works <button id="dismiss" aria-label="Close controls">×</button></div>
-<p class="intro">The orange capsule is the poop. The two curved surfaces are the cheeks. How much water hits either cheek or the space between them?</p>
-<div id="spec"></div>
-<p id="design"></p>
-<div class="label">Camera</div>
-<div class="buttons" id="angles"><button>¾ view</button><button>Front</button><button>Side</button><button>Top</button></div>
-<div class="buttons" id="zones"><button>Full bowl</button><button>Rim</button><button>Opening</button><button>Chamber</button><button>Outlet</button><button>Spray</button></div>
-<div class="label">Water</div>
-<label>Water dots <output id="percent"></output><input type="range" min="5" max="100" value="76" id="density"></label>
-<label>Water trails <output id="length"></output><input type="range" min="0" max="8" value="2" id="trail"></label>
-<div class="label">Target</div>
-<select id="score" aria-label="Scoring surface"><option>Cheeks + cleft</option><option>Cheeks only</option></select>
-<p id="note"></p>
-<label>Playback speed <output id="speed"></output><input type="range" min=".005" max="1" step=".005" value="0.04" id="pace"></label>
-<button id="follow">Follow to exit</button>
-</aside>
+<header>
+  <div class="brand box"><b><svg width="34" height="28" viewBox="0 0 34 28" fill="none" stroke="#d6ff42" stroke-width="2.4"><path d="M3 2v6q0 8 14 8t14-8V2M17 27V2m-5 5 5-5 5 5M1 6l2-4 4 3M27 5l4-3 2 4"/></svg> POSEIDON’S WRATH</b></div>
+  <div class="segments box" id="views"><button id="single">Single</button><button id="split">Compare</button></div>
+  <div class="box drop"><select id="load" aria-label="Poop size and weight"><option>40 mm · 200 g · Fine</option><option>40 mm · 200 g</option><option>40 mm · 200 g · Coarse</option><option>30 mm · 105 g</option><option>30 mm · 105 g · Coarse</option><option>15 mm · 17 g</option><option>25.4 mm · 50 g</option><option>35 mm · 175 g</option><option>15 mm · 17 g · Fine</option><option>25.4 mm · 50 g · Fine</option><option>30 mm · 105 g · Fine</option><option>35 mm · 175 g · Fine</option><option>19.31 mm · 33 g</option><option>33.26 mm · 140 g</option><option selected>39.82 mm · 222 g · Peak</option></select></div>
+  <span class="hint">Drag to orbit</span>
+  <nav aria-label="Camera" class="segments box" id="angles"><button>Three-quarter</button><button>Front</button><button>Side</button><button>Top</button></nav>
+</header>
+<div id="status" role="status">Loading replay…</div>
+<main id="stage">
 <section id="left"><canvas id="view0"></canvas><div class="panel"><select id="k0" aria-label="Left design"></select><div class="count">Water on target</div><div class="meter"><strong id="dose0"></strong> mL<span id="tsp0"></span></div><small id="detail0"></small><small id="live0"></small></div></section>
 <section><canvas id="view1"></canvas><div class="panel"><select id="k1" aria-label="Right design"></select><div class="count">Water on target</div><div class="meter"><strong id="dose1"></strong> mL<span id="tsp1"></span></div><small id="detail1"></small><small id="live1"></small></div></section>
 <div id="scope"></div><div id="caption" hidden aria-live="polite"></div></main>
-<footer><div class="row"><button id="play">▶ Play</button><button id="reset" aria-label="Restart">↺</button><input aria-label="Time" id="time" type="range" min="0" max="216" value="114" step=".1"><output id="clock"></output><select id="rate" aria-label="Speed"><option value="0.015">0.015×</option><option selected value="0.04">0.04×</option><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="custom" id="custom" hidden>Custom</option></select></div>
-<div class="row"><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Opening</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option></select><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><button id="target">Hide target</button><span class="meta">Drag to rotate · Pinch or scroll to zoom</span><span class="key">0 <i></i> 3+ m/s</span></div></footer>
+
+<div id="console" class="box">
+  <div class="bar"><span class="label">Playback</span><button id="toggle" aria-controls="tools">Controls</button></div>
+  <div class="row playback">
+    <button id="play" aria-label="Play">▶</button>
+    <button id="reset" aria-label="Restart" title="Restart">↺</button>
+    <select id="rate" aria-label="Speed"><option value="0.015">0.015×</option><option selected value="0.04">0.04×</option><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="custom" id="custom" hidden>Custom</option></select>
+    <output id="clock" for="time"></output>
+  </div>
+  <input aria-label="Time" id="time" type="range" min="0" max="216" value="114" step=".1">
+  <aside id="tools">
+    <div class="bar"><span class="label">Bowl</span></div>
+    <div class="segments" id="walls"><button>Cutaway</button><button>Glass</button><button>Solid</button></div>
+    <div hidden><select id="mode" aria-label="Wall"><option>Cutaway</option><option>Solid</option><option>Glass</option></select><select aria-label="Camera" id="home"><option>Full bowl</option><option>Front</option><option>Opening</option><option>Spray</option><option>Overhead</option><option>Side</option><option>Rim</option><option>Chamber</option><option>Outlet</option></select></div>
+    <p class="label">Flow colors</p>
+    <div class="segments" id="maps"><button id="turbo">Spectrum</button><button id="frost">F1</button></div>
+    <label>Particle density <output id="percent"></output><input type="range" min="5" max="100" value="76" id="density"></label>
+    <label>Trail length <output id="length"></output><input type="range" min="0" max="8" value="2" id="trail"></label>
+    <label>Playback speed <output id="speed"></output><input type="range" min=".005" max="1" step=".005" value=".04" id="pace"></label>
+    <button class="switch" id="target" role="switch" aria-checked="true">Show target</button>
+    <select id="score" aria-label="Scoring surface"><option>Cheeks + cleft</option><option>Cheeks only</option></select>
+    <button id="follow">Follow to exit</button>
+    <details><summary>About this drop</summary><p>The silver capsule is the poop. The two curved surfaces are the cheeks.</p><p id="spec"></p><p id="design"></p><p id="note"></p></details>
+  </aside>
+</div>
+<footer>
+  <div class="box key"><div class="label">Water speed</div><i></i><div class="bar"><span>0</span><span>1.5</span><span>3+ m/s</span></div></div>
+  <nav aria-label="Focus on a part" class="segments box" id="zones"><button>Full bowl</button><button>Rim</button><button>Opening</button><button>Chamber</button><button>Outlet</button><button>Spray</button></nav>
+  <div class="box actions">
+    <button id="record" title="Replay the record drop">Record</button><button id="tour">Take a tour</button><button id="info">Results</button>
+    <button id="share">Share</button><button id="figures">Figures</button><button id="full" aria-label="Full screen" title="Full screen">⛶</button>
+  </div>
+</footer>
+<dialog id="gallery"><form method="dialog"><button>Close ×</button></form><h2>H16 in detail</h2>
+<p>222 g · 53.96 mL on target · Spectrum</p>
+<img loading="lazy" src="h16-hero.webp" alt="Same drop in two bowls">
+<img loading="lazy" src="h16-landing.webp" alt="Where the water landed">
+<img loading="lazy" src="results.png" alt="54 drops in each bowl">
+<img loading="lazy" src="h16-assembly.png" alt="H16 assembly">
+<img loading="lazy" src="h16-iris.webp" alt="The iris opening">
+<img loading="lazy" src="h16-sizes.png" alt="Splash volume by size">
+</dialog>
 <dialog id="methods"><button id="close">Close ×</button><h2>How wet would you get?</h2>
 <p>We gave each bowl the same drop. The counter adds up the water that reaches the wireframe butt in the first 0.216 seconds. A teaspoon holds about 5 mL.</p>
 <section id="recordMap" hidden>
@@ -37,15 +64,16 @@
 <p>The map shows the 222 g drop in H16 from below. Warmer colors mean more water. The rings come from modeling a perfectly centered drop.</p></section>
 <h3 id="sample"></h3>
 <table><thead><tr><th>Bowl</th><th>Cheeks only</th><th>With cleft</th></tr></thead><tbody id="scores"></tbody></table>
-<p>The mint oval fills the gap between the cheeks. We count each drop of water once. Water that hits the seat first scores zero.</p>
+<p>The lime oval fills the gap between the cheeks. We count each drop of water once. Water that hits the seat first scores zero.</p>
 <h3>Which bowl won?</h3>
 <p>H16 sent <b>53.96 mL</b> back up on the 222 g drop. That’s almost 11 teaspoons. Choose <b>Record</b> to replay the comparison.</p>
 <p>Across 54 simulated drops, H16 averaged <b>16.34 mL</b> and hit the target 53 times. Only 46 poops got through in time. C0 averaged <b>14.28 mL</b> and hit 40 times. It let 53 capsules through within 0.6 seconds. Its last one took 0.6065 seconds.</p>
 <p>Seven H16 drops beat 39.2 mL. All seven got through on time.</p>
 <img loading="lazy" src="h16-sizes.png" alt="All 54 H16 tests by poop width. Only drops at least 35 mm wide beat 39.2 mL.">
 <details><summary>How to read the replay</summary>
-<p>Blue dots move slowly. Orange dots move fastest. The green opening works like the aperture in a camera. Water pressure pushes it wider as the poop passes. The counter stops at 216 milliseconds even if you keep watching the exit.</p>
+<p>Blue dots move slowly. Red dots move fastest. The lime opening works like the aperture in a camera. Water pressure pushes it wider as the poop passes. The counter stops at 216 milliseconds even if you keep watching the exit.</p>
 <p>Each replay comes from a simulation. We dropped a rigid capsule straight down the middle and assumed the bowl knew its width. A real toilet has a curved drain, toilet paper and plenty of ways for a drop to go sideways.</p>
 <p>Fine and coarse refer to the size of the boxes used to calculate water motion. We used 1 mm, 1.25 mm (standard) and 1.5 mm. Differences between them show how uncertain the measurements are. Some bowls have fewer recordings.</p></details>
-<p><a href="https://github.com/chandlerbrown4/poseidons-wrath#readme" target="_blank" rel="noopener">Read the story ↗</a> · <a href="https://chandlerbrown4.github.io/poseidons-wrath/Poseidons-Wrath.html" download>Download the offline replay</a></p></dialog>
+<p><a href="https://github.com/chandlerbrown4/poseidons-wrath#readme" target="_blank" rel="noopener">Read the study ↗</a> · <a href="https://chandlerbrown4.github.io/poseidons-wrath/Poseidons-Wrath.html" download>Download the offline replay</a></p>
+<p class="credit">Controls inspired by <a href="https://louiscleris.github.io/f1-airflow-visualiser/" target="_blank" rel="noopener">Louis Cleris’s F1 Airflow Visualiser</a>.</p></dialog>
 <script>%%THREE%%</script><script>const runs=%%DATA%%</script><script>%%JS%%</script><!-- %%LICENSE%% --></body></html>

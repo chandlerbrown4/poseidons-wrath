@@ -80,7 +80,7 @@ def search():
  label(im,60,753,'180 runs    /    Orange marks missed exits. Mint bars mark the three finalists.',24,muted,3)
  return im
 def iris(j, inclusive=False,k='R1',i=4,h=1):
- im=page('IRIS TELEMETRY',f'{k}   /   {loads[i][0]:g} mm   /   {h:g} mm GRID')
+ im=page('IRIS TELEMETRY',f'{k}   /   {loads[i][0]:.2f} mm   /   {h:g} mm GRID')
  (t,tip,o,ml,fire,v),pts=samples(k,i,h)[j]
  if inclusive:
   times,curve=contact_curve(k,h,i)
@@ -91,10 +91,10 @@ def iris(j, inclusive=False,k='R1',i=4,h=1):
  def xy(r,h):return (x+r*s,y-s*h)
  for sign in [-1,1]:
   pts1=[xy(sign*r,h)for r,h in zip(w,z)if abs(h)<=61]
-  d.polygon(pts1+[xy(sign*81,61),xy(sign*81,-61)],'#3b4a60')
+  d.polygon(pts1+[xy(sign*81,61),xy(sign*81,-61)],'#393b42')
   d.line(pts1,'#c6d6e7',5)
   lip=[xy(sign*r,h)for r,h in zip(w,z) if abs(h)<=18]
-  d.polygon(lip+[xy(sign*52,18),xy(sign*52,-18)],'#166765')
+  d.polygon(lip+[xy(sign*52,18),xy(sign*52,-18)],'#5b6c21')
   d.line(lip,cyan,5)
   for l in range(4):d.line((xy(sign*56,-(4+l*2)),xy(sign*72,-(4+l*2))),'#8193a6',3)
  r,h0,sp,phi=pts.astype(float).T;r/=4;h0=h0/4-120
@@ -102,14 +102,14 @@ def iris(j, inclusive=False,k='R1',i=4,h=1):
  sel=(abs(h0)<61)&(r<80)
  for sign in [-1,1]:
   xx,yy=xy(sign*r[sel],h0[sel])
-  p[yy.astype(int),xx.astype(int)]=np.stack([np.interp(sp[sel],[0,130,300],c)for c in [[15,57,152],[87,172,248],[196,250,255]]],1)
+  p[yy.astype(int),xx.astype(int)]=velocity(sp[sel])
  p=cv2.dilate(p,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
  im=Image.fromarray(np.maximum(np.asarray(im),p));d=ImageDraw.Draw(im)
  diam,length=loads[i][:2];radius=diam/2
  low=tip*1000;top=low+length
  for j0 in range(-60,61):
   rad=math.sqrt(max(0,radius**2-max(0,low+radius-j0,j0-top+radius)**2))
-  if rad:d.line([xy(-rad,j0),xy(rad,j0)],orange,5)
+  if rad:d.line([xy(-rad,j0),xy(rad,j0)],'#b7b5bf',5)
  label(im,874,202,k+'    /    SECTION',25,muted,3)
  label(im,871,279,'Released' if fire>=0 else 'Latched',55,cyan,2)
  for n,(tag,val)in enumerate([('OPENING' if inclusive else 'BORE',f'{w[120]*2:.1f} mm'),('TIP DEPTH',f'{-low:.0f} mm'),('ON TARGET' if inclusive else 'DELIVERED',f'{ml:.2f} mL')]):
@@ -117,6 +117,7 @@ def iris(j, inclusive=False,k='R1',i=4,h=1):
   label(im,873,yy,tag,22,muted,3);label(im,1366,yy,val,33,white,1,'rm')
   rule(im,(872,yy+46,1367,yy+46),'#465369')
  rule(im,(60,755,1160,755),line,4);rule(im,(60,755,60+1100*t/.216,755),cyan,5)
+ scale(im,875,655)
  label(im,1372,755,f'{t*1000:.1f} ms',26,white,3,'rm')
  return im
 if __name__=='__main__':

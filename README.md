@@ -8,7 +8,7 @@ We designed a toilet to see how much worse we could make it.
 
 [![The same 222 g poop drops into two simulated toilets. The ordinary oval leaves the butt dry. The bowl on the right sends a column of water up to the seat.](figures/h16-hero.webp)](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,H16,14,0,0,114,1,0.25,0.2,1,40,0.04,1,1)
 
-*Same 222 g poop, same speed. Classic oval on the left, **0 mL**. H16 on the right, **53.96 mL**. The orange capsule cleared H16 in 0.346 seconds.*
+*Same 222 g poop, same speed. Classic oval on the left, **0 mL**. H16 on the right, **53.96 mL**. The silver capsule cleared H16 in 0.346 seconds.*
 
 **[Play the 3D simulation →](https://chandlerbrown4.github.io/poseidons-wrath/)** · [Replay these two bowls](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,H16,14,0,0,114,1,0.25,0.2,1,40,0.04,1,1)
 
@@ -36,9 +36,9 @@ Both bowls hit the **53.96 mL** record on the same [222 g drop](g16/README.md). 
 
 **The poop is the plunger.** Near the bottom of the bowl, a ring of movable petals forms an opening called an iris. As the poop descends, it forces water back up through the narrow gap around it.
 
-![An exploded view of the H16 concept shows how the green iris fits between the upper bowl and the water chamber below.](figures/h16-assembly.png)
+![An exploded view of the H16 concept shows how the lime iris fits between the upper bowl and the water chamber below.](figures/h16-assembly.png)
 
-Watch the green edges below. A catch holds them in place long enough to send water upward. Then it releases and water pressure pushes them apart to let the orange capsule through.
+Watch the lime edges below. A catch holds them in place long enough to send water upward. Then it releases and water pressure pushes them apart to let the silver capsule through.
 
 [![Close-up of the 222 g H16 drop. The iris widens as the capsule passes and the water counter climbs to 53.96 mL.](figures/h16-iris.webp)](https://chandlerbrown4.github.io/poseidons-wrath/#Classic,H16,14,2,0,72,1,0.32,0.16,2.8,0,0.04,0,1)
 

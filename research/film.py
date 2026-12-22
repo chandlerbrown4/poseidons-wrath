@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont,ImageFilter
 from functools import lru_cache
 from scipy.ndimage import gaussian_filter
 W,H=1600,900
-white='#f1f6ff';cyan='#69f1d0';orange='#ffad62';muted='#96abc4';line='#2a3a51';blue='#7dbeff'
+white='#f4f5f6';cyan='#d6ff42';orange='#ff9066';muted='#b7bbc3';line='#393d45';blue='#82a8ff'
 @lru_cache(None)
 def font(size,b):
  names=['Arial.ttf','Arial Bold.ttf','Arial Black.ttf','Menlo.ttc']

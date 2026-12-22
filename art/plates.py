@@ -18,14 +18,17 @@ def logo(im,x,y,size=1):
 def paper(w,h):
  y,x=np.mgrid[0:h,0:w].astype('f')
  v=np.exp(-((y/h-.51)**2*6+(x/w-.55)**2*1.8))
- a=np.stack([10+19*v,16+25*v,26+33*v],2).astype('uint8')
- a[::64]+=4;a[:,::64]+=4
+ a=np.stack([12+21*v,13+22*v,16+25*v],2).astype('uint8')
+ a[::72]+=2;a[:,::72]+=2
  return Image.fromarray(a)
 def page(tag,sub,w=1440,h=810):
  im=paper(w,h).copy()
- logo(im,49,52);label(im,100,53,'POSEIDON’S WRATH',24,white,2)
- label(im,416,54,'/  '+tag,20,cyan,3);label(im,w-48,53,sub,20,muted,3,'rm')
- rule(im,(46,93,w-46,93),'#425167')
+ logo(im,54,52);label(im,104,53,'POSEIDON’S WRATH',24,white,2)
+ for u in [0,1,2]:
+  x=388+10*u
+  ImageDraw.Draw(im).polygon([(x,64),(x+9,42),(x+14,42),(x+5,64)],cyan)
+ label(im,443,54,tag,20,white,3);label(im,w-48,53,sub,20,muted,3,'rm')
+ rule(im,(46,93,w-46,93),'#44474f')
  return im
 @lru_cache(65)
 def metal(k,size):
@@ -53,6 +56,13 @@ def samples(k,i,h):
  if i==39:
   return list(frames(k,i,h,'g16/cache/peak-'+k))
  return list(frames(k,i,h))
+def velocity(speed):
+ stops=np.array([[65,72,222],[43,138,249],[20,206,250],[73,244,197],[255,211,82],[255,112,39],[255,53,49]])
+ return np.stack([np.interp(speed,np.arange(7)*50,c) for c in stops.T],1)
+def scale(im,x,y):
+ label(im,x,y,'0',21,muted,3)
+ im.paste(Image.fromarray(velocity(np.arange(301)).astype('uint8')[None]).resize((255,9)),(x+25,y-4))
+ label(im,x+295,y,'3+ m/s',21,muted,3)
 def spray(img,k,j,cx,cy,s,i=4,h=1,body=True,target=True):
  (t,tip,op,ml,fired,v),pts=samples(k,i,h)[j]
  px=math.cos(.2);py=math.sin(.2)
@@ -77,12 +87,12 @@ def spray(img,k,j,cx,cy,s,i=4,h=1,body=True,target=True):
    y,x=np.mgrid[y0:y1,x0:x1]
    a=(x-cx)/(.5*D*s);g=(y-np.clip(y,u+D*s/2,b-D*s/2))/(.5*D*s)
    p=np.sqrt(np.maximum(0,1-a*a-g*g));light=np.clip(.82*p-.36*a-.4*g,0,1);shine=np.exp(-((a+.42)**2+g*g)*29)
-   color=np.stack([116+152*light,50+116*light,18+55*light],2)+shine[:,:,None]*68
+   color=np.stack([48+153*light,43+151*light,61+154*light],2)+shine[:,:,None]*68
    pill=Image.fromarray(np.uint8(np.clip(color,0,255)));mask=Image.fromarray(np.uint8(p>0)*255)
    img.paste(pill,(x0,y0),mask)
    vis&=~(((np.sin(q)>0)|((phi%7)>0))&(abs(xx-cx)<s*D*.49)&(yy>u)&(yy<b))
  pix=np.zeros((img.height,img.width,3),np.uint8)
- color=np.stack([np.interp(sp,[0,50,170,300,410],c) for c in [[19,39,106,186,250],[78,120,197,239,255],[179,235,255,255,255]]],1)
+ color=velocity(sp)
  pix[yy[vis],xx[vis]]=color[np.where(vis)[1]]
  pix=cv2.dilate(pix,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(3,3)))
  glow=cv2.GaussianBlur(pix,(13,13),3)
@@ -99,7 +109,7 @@ def contact_curve(k,h,i=4):
  data=json.loads(Path('Replay.html').read_text().split('<script>const runs=')[1].split('</script>')[0])
  return np.asarray([(r[0],r[7]) for r in data[k][tracks.index((4,h))]['frames']]).T
 def duel(j,left='Classic',right='R1',h=1,inclusive=False,i=4):
- im=page('MATCHED ENTRY',f'{loads[i][0]:.2f} mm   /   {loads[i][2]:.0f} g   /   {h:.2f} mm GRID' if i==39 else f'40 mm   /   200 g   /   {h:.2f} mm GRID')
+ im=page('SAME DROP',f'{loads[i][0]:.2f} mm   /   {loads[i][2]:.0f} g   /   {h:.2f} mm GRID' if i==39 else f'40 mm   /   200 g   /   {h:.2f} mm GRID')
  for m,k in enumerate([left,right]):
   x=360+m*720;c=cyan if m else blue
   im.paste(rear(k,x,503,1.39).crop((720*m,100,720*m+720,740)),(720*m,100))
@@ -108,11 +118,11 @@ def duel(j,left='Classic',right='R1',h=1,inclusive=False,i=4):
    times,curve=contact_curve(k,h,i)
    ml=curve[np.searchsorted(times,t+1e-10,side='right')-1]
    arc(im,x,503-185*1.39*math.cos(.2),40*1.39,80*1.39*math.sin(.2),cyan,2)
-  label(im,x-302,148,labels[k],40,white,2)
+  label(im,x-302,148,labels[k],38,white,2)
   label(im,x+302,148,'%.2f mL'%ml,37,c,1,'rm')
- rule(im,(720,117,720,730),'#425167')
- label(im,58,768,'FIRST CONTACT   /   CHEEKS + CLEFT' if inclusive else 'FIRST CONTACT   /   CHEEKS ONLY',21,muted,3)
- rule(im,(705,768,1202,768),'#36475b',5);rule(im,(705,768,705+t/.216*497,768),cyan,5)
+ rule(im,(720,117,720,730),'#44474f')
+ label(im,58,768,'WATER SPEED',21,white,3);scale(im,225,768)
+ rule(im,(705,768,1202,768),'#41434b',5);rule(im,(705,768,705+t/.216*497,768),cyan,5)
  label(im,1384,767,f'{1000*t:.1f} ms',28,white,3,'rm')
  return im
 def poster():

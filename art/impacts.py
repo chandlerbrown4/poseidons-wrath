@@ -6,8 +6,8 @@ from scipy.ndimage import gaussian_filter
 from PIL import Image, ImageDraw
 from plates import page, label, cyan, white, muted, orange, rule, encode
 
-palette = np.array([[21,35,57],[34,93,183],[40,199,225],[107,253,200],
-                    [253,234,139],[255,146,65],[255,78,88]])
+palette = np.array([[22,23,29],[49,51,115],[79,69,191],[136,100,221],
+                    [220,124,168],[255,187,96],[255,247,133]])
 
 def colors(value):
     return np.stack([np.interp(value,np.linspace(0,.81,len(c)),c) for c in palette.T],axis=-1).astype('uint8')
@@ -58,7 +58,7 @@ def distribution():
     X=lambda d:115+49*(d-15)
     Y=lambda ml:710-8*ml
     for m in range(0,61,10):
-        rule(im,(105,Y(m),1360,Y(m)),'#354861')
+        rule(im,(105,Y(m),1360,Y(m)),'#393c43')
         label(im,81,Y(m),str(m),24,muted,3,'rm')
     for d in range(15,41,5):
         label(im,X(d),748,str(d),25,muted,3,'mm')
@@ -68,7 +68,7 @@ def distribution():
     label(im,125,Y(39.2)-33,'7 drops beat the 39.2 mL goal',31,white)
     for i,d,v,t in rows:
         x,y=X(d),Y(v)
-        pen.ellipse((x-10,y-10,x+10,y+10),cyan if 0<t<=.6 else orange,'#102030',2)
+        pen.ellipse((x-10,y-10,x+10,y+10),cyan if 0<t<=.6 else orange,'#15171b',2)
         if i==39:
             rule(im,(x-175,y,x-18,y),white,2)
             pen.ellipse((x-17,y-17,x+17,y+17),outline=white,width=2)

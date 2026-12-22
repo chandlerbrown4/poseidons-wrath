@@ -31,7 +31,7 @@ def compact(data):
     return json.dumps(data,separators=(',',':'))
 portable={k:runs[k] for k in ('H16','C0','C1','N2d','R1')}
 html=template.replace('%%THREE%%',(viewer/'three.min.js').read_text()).replace('%%LICENSE%%',(viewer/'THREE-LICENSE').read_text())
-for graphic in ('h16-landing.webp','h16-sizes.png'):
+for graphic in ('h16-landing.webp','h16-sizes.png','h16-hero.webp','h16-iris.webp','results.png','h16-assembly.png'):
     path=Path('figures')/graphic
     shutil.copy(path,site)
     encoded=base64.b64encode(path.read_bytes()).decode()
