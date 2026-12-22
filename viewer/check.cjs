@@ -19,6 +19,14 @@ THREE.WebGLRenderer=class{
  }
 }
 const env={location:{hash:''},clearTimeout,setTimeout,THREE,atob,performance,Option:class{},devicePixelRatio:1,document:{documentElement:{style:{setProperty(){}}},getElementById:id=>nodes[id],createElement:()=>({getContext:()=>ctx})}}
+let nextFrame=null
+env.requestAnimationFrame=callback=>{nextFrame=callback;return 1}
+env.cancelAnimationFrame=()=>{nextFrame=null}
+function advance(ms){
+ const callback=nextFrame
+ nextFrame=null
+ callback(vm.runInNewContext('last',env)+ms)
+}
 env.window=env
 const online=page.includes('const manifest=')
 const scripts=page.split('<script>').slice(online?1:2).map(s=>s.split('</script>')[0])
@@ -47,14 +55,43 @@ if(latest){
  nodes.split.onclick()
 }else assert.equal(nodes.k1.value,'R1')
 assert.equal(nodes.left.hidden,true)
+function checkLoop(){
+ assert.equal(nextFrame,null)
+ nodes.play.onclick()
+ for(let repeat=0;repeat<2;repeat++){
+  advance(20000)
+  assert.equal(+nodes.time.value,+nodes.time.max)
+  assert.equal(nodes.play['aria-label'],'Pause')
+  advance(16)
+  assert.equal(+nodes.time.value,0)
+  advance(16)
+  assert.ok(+nodes.time.value>0)
+ }
+ nodes.reset.onclick()
+ assert.equal(+nodes.time.value,0)
+ nodes.time.value='40';nodes.time.oninput()
+ advance(16)
+ assert.ok(+nodes.time.value>40)
+ nodes.gallery.showModal=()=>{}
+ nodes.figures.onclick()
+ assert.equal(nextFrame,null)
+ nodes.gallery.onclose()
+ advance(16)
+ nodes.play.onclick()
+ assert.equal(nodes.play['aria-label'],'Play')
+ assert.equal(nextFrame,null)
+}
+if(latest)checkLoop()
 nodes.follow.onclick()
 assert(nodes.time.max>216)
+if(latest)checkLoop()
 nodes.time.value=String(nodes.time.max);nodes.time.oninput()
 assert.equal(nodes.dose1.textContent,data[nodes.k1.value][latest?14:0].whole.toFixed(2))
 assert.match(nodes.live1.textContent,/tail clear/)
 nodes.split.onclick()
 assert.equal(nodes.left.hidden,false)
 assert.equal(nodes.time.max,216)
+if(latest)checkLoop()
 nodes.trail.value='8';nodes.trail.oninput()
 nodes.density.value='100';nodes.density.oninput()
 for(let j=0;j<data.R1.length;j++){

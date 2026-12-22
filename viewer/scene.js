@@ -5,13 +5,18 @@ let split=false,follow=false,end=216,density=76,trail=2,speed=.04,whole=true
 const recordIndex=14
 $('load').selectedIndex=recordIndex
 const selected=()=>runs[$('k1').value][$('load').selectedIndex]
+function openDialog(dialog){
+ const resume=playing&&stage<0
+ stopTour();play(false)
+ dialog.onclose=()=>{if(resume)play(true)}
+ dialog.showModal()
+}
 $('info').onclick=()=>{
- play(false);stopTour()
  $('recordMap').hidden=$('load').selectedIndex!==recordIndex
  $('sample').textContent=$('load').value+' · water in mL'
  $('scores').innerHTML=Object.values(runs).map(ds=>ds[$('load').selectedIndex]).filter(Boolean).sort((a,b)=>b.whole-a.whole).map(d=>
   '<tr><td>'+d.name+'</td><td>'+d.volume.toFixed(2)+'</td><td>'+d.whole.toFixed(2)+'</td></tr>').join('')
- $('methods').showModal()
+ openDialog($('methods'))
 }
 $('close').onclick=()=>$('methods').close()
 let scheme=0
@@ -279,11 +284,12 @@ function play(on){
 }
 function tick(now){
  if(!playing)return
- clock=Math.min(end,clock+Math.max(0,now-last)*(stage>=0?.045:speed))
+ // Show the final score for one frame before starting the next drop.
+ clock=clock>=end?0:Math.min(end,clock+Math.max(0,now-last)*(stage>=0?.045:speed))
  last=now;draw()
- if(clock>=end){
+ if(clock>=end&&stage>=0){
   play(false)
-  if(stage>=0)timer=setTimeout(()=>stage+1<stages.length?guide(stage+1):stopTour(),1200)
+  timer=setTimeout(()=>stage+1<stages.length?guide(stage+1):stopTour(),1200)
  }else raf=requestAnimationFrame(tick)
 }
 function stopTour(){
@@ -352,7 +358,7 @@ function changeView(compare){
  stopTour()
  split=compare
  layout()
- refresh(false)
+ refresh(playing)
 }
 $('single').onclick=()=>changeView(false)
 $('split').onclick=()=>changeView(true)
@@ -383,7 +389,7 @@ async function fetchRun(k,j){
  const stream=r.body.pipeThrough(new DecompressionStream('gzip'))
  d.frames=await new Response(stream).json()
 }
-function changed(){stopTour();return refresh(false)}
+function changed(){stopTour();return refresh(playing)}
 async function refresh(auto){
  play(false)
  matchDrop()
@@ -414,8 +420,8 @@ function guide(i){
 $('tour').onclick=()=>{if(stage<0)guide(0);else{play(false);stopTour()}}
 $('record').onclick=()=>{stopTour();select(runs.Classic?'Classic':'R1','H16',recordIndex,0);clock=0;refresh(true)}
 $('play').onclick=()=>{stopTour();play(!playing)}
-$('time').oninput=()=>{stopTour();play(false);clock=+$('time').value;draw()}
-$('reset').onclick=()=>{stopTour();play(false);clock=0;draw()}
+$('time').oninput=()=>{stopTour();clock=+$('time').value;draw()}
+$('reset').onclick=()=>{stopTour();clock=0;draw()}
 $('load').onchange=changed
 $('home').onchange=()=>{stopTour();camera($('home').selectedIndex);draw()}
 $('target').onclick=()=>{show=!show;syncButtons();draw()}
@@ -433,7 +439,7 @@ function styleMap(index,paint=true){
 $('turbo').onclick=()=>styleMap(0)
 $('frost').onclick=()=>styleMap(1)
 $('figures').onclick=()=>{
- stopTour();play(false);$('gallery').showModal();$('gallery').scrollTop=0
+ openDialog($('gallery'));$('gallery').scrollTop=0
 }
 $('share').onclick=async()=>{
  const url='https://chandlerbrown4.github.io/poseidons-wrath/#'+state()
